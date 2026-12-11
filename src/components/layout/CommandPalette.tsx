@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CenterId } from '../../types/eios';
 import { UiDensity } from '../../design/tokens';
+import { closeTopLayerDialog } from '../../lib/topLayer';
 
 export interface CommandNavItem {
   id: CenterId;
@@ -63,9 +64,9 @@ export function CommandPalette({
       setQuery('');
       setActiveIndex(0);
       dialog.showModal();
-      window.setTimeout(() => inputRef.current?.focus(), 20);
+      window.setTimeout(() => inputRef.current?.focus(), 25);
     } else if (!open && dialog.open) {
-      dialog.close();
+      closeTopLayerDialog(dialog);
     }
   }, [open]);
 
@@ -79,7 +80,7 @@ export function CommandPalette({
     }> = [
       {
         id: 'act-theme',
-        label: darkMode ? 'Ganti Tema ke Light (Private Banking Ivory)' : 'Ganti Tema ke Dark (Obsidian Ledger)',
+        label: darkMode ? 'Ganti Tema ke Light (Alabaster Paper)' : 'Ganti Tema ke Dark (Carbon Vault)',
         meta: 'Tampilan',
         icon: darkMode ? Sun : Moon,
         run: () => onToggleDarkMode(),
@@ -155,12 +156,10 @@ export function CommandPalette({
     setActiveIndex(0);
   }, [query]);
 
-  if (!open) return null;
-
   function executeItem(idx: number) {
     const item = actions[idx];
     if (!item) return;
-    dialogRef.current?.close();
+    closeTopLayerDialog(dialogRef.current);
     item.run();
   }
 
@@ -179,7 +178,7 @@ export function CommandPalette({
         if (!pressedOutsideRef.current) return;
         const r = e.currentTarget.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-          dialogRef.current?.close();
+          closeTopLayerDialog(dialogRef.current);
         }
       }}
       className="eios-dialog eios-command-dialog"
@@ -189,10 +188,13 @@ export function CommandPalette({
       </h1>
 
       <div
-        className="flex items-center gap-2.5 px-4 py-3 border-b"
-        style={{ borderColor: 'var(--border-default)' }}
+        className="flex items-center gap-2.5 px-4 py-3.5 border-b"
+        style={{
+          borderColor: 'var(--border-default)',
+          backgroundColor: 'var(--surface-elevated)',
+        }}
       >
-        <Search className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
+        <Search className="w-4 h-4 shrink-0" style={{ color: 'var(--brand-gold)' }} aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -218,16 +220,19 @@ export function CommandPalette({
         />
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
-          className="eios-focus p-1 rounded-md"
-          style={{ color: 'var(--text-muted)' }}
+          onClick={() => closeTopLayerDialog(dialogRef.current)}
+          className="eios-focus p-1.5 rounded-md border"
+          style={{
+            borderColor: 'var(--border-hairline)',
+            color: 'var(--text-muted)',
+          }}
           aria-label="Tutup command palette"
         >
-          <X className="w-4 h-4" aria-hidden="true" />
+          <X className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="max-h-[360px] overflow-y-auto p-2 space-y-0.5">
+      <div className="max-h-[370px] overflow-y-auto p-2 space-y-0.5 eios-scroll-shadows">
         {actions.length === 0 ? (
           <div className="py-8 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
             Tidak ada modul atau aksi yang cocok dengan &ldquo;{query}&rdquo;.
@@ -242,14 +247,14 @@ export function CommandPalette({
                 type="button"
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => executeItem(idx)}
-                className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-xs text-left transition-colors"
+                className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-xs text-left transition-colors"
                 style={{
                   backgroundColor: selected ? 'var(--surface-selected)' : 'transparent',
                   color: selected ? 'var(--brand-primary)' : 'var(--text-primary)',
                 }}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                  <Icon className="w-3.5 h-3.5 shrink-0 opacity-85" />
                   <span className="font-medium truncate">{item.label}</span>
                 </span>
                 <span className="flex items-center gap-1.5 shrink-0 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -263,7 +268,7 @@ export function CommandPalette({
       </div>
 
       <div
-        className="px-4 py-2 border-t flex items-center justify-between text-[10.5px]"
+        className="px-4 py-2.5 border-t flex items-center justify-between text-[10.5px]"
         style={{
           borderColor: 'var(--border-hairline)',
           backgroundColor: 'var(--surface-subtle)',
@@ -273,7 +278,7 @@ export function CommandPalette({
         <span className="inline-flex items-center gap-1.5">
           <CornerDownLeft className="w-3 h-3" aria-hidden="true" /> Enter untuk membuka · ↑↓ navigasi
         </span>
-        <span>ESC untuk tutup</span>
+        <span className="font-mono">ESC tutup</span>
       </div>
     </dialog>
   );

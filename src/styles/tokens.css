@@ -1,127 +1,322 @@
 /* ==========================================================================
-   EIOS Institutional Financial & Business Design Tokens (CSS Layer)
-   Themes: Light (Private Banking Ivory) & Dark (Obsidian Financial Ledger)
-   Density: compact | comfortable | spacious (data-density + @container style)
+   EIOS Institutional Financial & Business Design Tokens — v3.0
+   Aesthetic: Carbon Vault (Dark) & Swiss Alabaster Paper (Light)
+   Modern Web Platform Standards:
+     - color-scheme + light-dark() with pre-2024 fallback tokens
+     - Perceptual oklab gradient & color-mix() interpolation
+     - Layered elevation depth shadows & forced-colors / prefers-contrast
+     - Reactive density via data-density & @container style(--density)
    ========================================================================== */
 
 :root {
+  color-scheme: light dark;
+
   /* Typography */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Brand & Financial Accents */
-  --brand-primary: #1d6fe2;
-  --brand-primary-hover: #1554b0;
-  --brand-primary-soft: rgba(29, 111, 226, 0.1);
-  --brand-gold: #c8922a;
-  --brand-gold-soft: rgba(200, 146, 42, 0.12);
+  /* Fluid WCAG-safe display type scale (max <= 2.5x min for 200% zoom) */
+  --text-page-title: clamp(1.25rem, 1.05rem + 0.65vw, 1.5625rem);
+  --text-kpi-value: clamp(1.0625rem, 0.96rem + 0.35vw, 1.3125rem);
 
-  /* Financial Semantics (Light) */
-  --fin-profit: #059669;
-  --fin-profit-bg: rgba(5, 150, 105, 0.1);
-  --fin-loss: #dc2626;
-  --fin-loss-bg: rgba(220, 38, 38, 0.1);
-  --fin-warning: #b45309;
-  --fin-warning-bg: rgba(217, 119, 6, 0.11);
-  --fin-asset: #1d6fe2;
-  --fin-asset-bg: rgba(29, 111, 226, 0.1);
-  --fin-liability: #0f766e;
-  --fin-liability-bg: rgba(13, 148, 136, 0.1);
+  /* Gradient interpolation space token (progressive enhancement fallback) */
+  --in-oklab: ;
 
-  /* Surfaces (Private Banking Light / Warm Ivory Paper) */
-  --surface-canvas: #f3f5f8;
-  --surface-sidebar: #ffffff;
-  --surface-header: rgba(255, 255, 255, 0.92);
-  --surface-card: #ffffff;
-  --surface-elevated: #fafbfd;
-  --surface-subtle: #f6f8fb;
-  --surface-hover: #eef2f7;
-  --surface-selected: rgba(29, 111, 226, 0.08);
-  --surface-table-head: #f6f8fb;
-  --surface-zebra: rgba(15, 23, 42, 0.018);
+  /* Easing tokens (inline spring linear() with ease-out fallback) */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-fallback: ease-out;
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+    1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+    1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+    0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+  );
 
-  /* Borders (Light) */
-  --border-hairline: rgba(15, 23, 42, 0.07);
-  --border-default: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(15, 23, 42, 0.22);
-  --border-focus: #1d6fe2;
+  /* Raw Light / Dark Token Pairs (Alabaster Paper / Carbon Vault) */
+  --brand-primary-light: #1959c7;
+  --brand-primary-dark: #4c8df6;
+  --brand-primary-hover-light: #13459e;
+  --brand-primary-hover-dark: #3576e2;
+  --brand-gold-light: #a67214;
+  --brand-gold-dark: #e2ae46;
 
-  /* Text (Light) */
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
+  --fin-profit-light: #047857;
+  --fin-profit-dark: #2dd4a0;
+  --fin-loss-light: #be123c;
+  --fin-loss-dark: #fb7185;
+  --fin-warning-light: #a16207;
+  --fin-warning-dark: #f6be42;
+  --fin-asset-light: #1959c7;
+  --fin-asset-dark: #60a5fa;
+  --fin-liability-light: #0f766e;
+  --fin-liability-dark: #2dd4bf;
 
-  /* Elevation & Depth (Light) */
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
-  --shadow-elevated: 0 8px 24px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --shadow-kpi-hover: 0 4px 14px rgba(29, 111, 226, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --surface-canvas-light: #f4f2ec;
+  --surface-canvas-dark: #090c11;
+  --surface-sidebar-light: #faf9f5;
+  --surface-sidebar-dark: #0d1118;
+  --surface-header-light: rgba(250, 249, 245, 0.88);
+  --surface-header-dark: rgba(13, 17, 24, 0.86);
+  --surface-card-light: #ffffff;
+  --surface-card-dark: #121821;
+  --surface-elevated-light: #fdfcf9;
+  --surface-elevated-dark: #18202c;
+  --surface-subtle-light: #f6f4ee;
+  --surface-subtle-dark: #0f141d;
+  --surface-hover-light: #ece9e0;
+  --surface-hover-dark: #1b2432;
+  --surface-table-head-light: #f3f1ea;
+  --surface-table-head-dark: #0e131c;
+  --surface-zebra-light: rgba(20, 23, 31, 0.022);
+  --surface-zebra-dark: rgba(255, 255, 255, 0.02);
+
+  --border-hairline-light: rgba(28, 25, 23, 0.075);
+  --border-hairline-dark: rgba(203, 213, 225, 0.095);
+  --border-default-light: rgba(28, 25, 23, 0.13);
+  --border-default-dark: rgba(203, 213, 225, 0.155);
+  --border-strong-light: rgba(28, 25, 23, 0.24);
+  --border-strong-dark: rgba(203, 213, 225, 0.28);
+
+  --text-primary-light: #13161f;
+  --text-primary-dark: #f2f5fa;
+  --text-secondary-light: #353c4c;
+  --text-secondary-dark: #c9d3e3;
+  --text-muted-light: #5c6475;
+  --text-muted-dark: #8c99af;
+
+  /* High-contrast accessible scrollbar pairs (>= 3:1 thumb vs track) */
+  --scrollbar-track-light: #ece9e0;
+  --scrollbar-track-dark: #0c1017;
+  --scrollbar-thumb-light: #6e7687;
+  --scrollbar-thumb-dark: #5e6d84;
+
+  /* Fallback Active Semantic Tokens (Default Light before .dark override) */
+  --brand-primary: var(--brand-primary-light);
+  --brand-primary-hover: var(--brand-primary-hover-light);
+  --brand-primary-soft: color-mix(in oklab, var(--brand-primary) 11%, transparent);
+  --brand-gold: var(--brand-gold-light);
+  --brand-gold-soft: color-mix(in oklab, var(--brand-gold) 13%, transparent);
+
+  --fin-profit: var(--fin-profit-light);
+  --fin-profit-bg: color-mix(in oklab, var(--fin-profit) 11%, transparent);
+  --fin-loss: var(--fin-loss-light);
+  --fin-loss-bg: color-mix(in oklab, var(--fin-loss) 11%, transparent);
+  --fin-warning: var(--fin-warning-light);
+  --fin-warning-bg: color-mix(in oklab, var(--fin-warning) 12%, transparent);
+  --fin-asset: var(--fin-asset-light);
+  --fin-asset-bg: color-mix(in oklab, var(--fin-asset) 11%, transparent);
+  --fin-liability: var(--fin-liability-light);
+  --fin-liability-bg: color-mix(in oklab, var(--fin-liability) 11%, transparent);
+
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-sidebar: var(--surface-sidebar-light);
+  --surface-header: var(--surface-header-light);
+  --surface-card: var(--surface-card-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --surface-hover: var(--surface-hover-light);
+  --surface-selected: color-mix(in oklab, var(--brand-primary) 10%, transparent);
+  --surface-table-head: var(--surface-table-head-light);
+  --surface-zebra: var(--surface-zebra-light);
+
+  --border-hairline: var(--border-hairline-light);
+  --border-default: var(--border-default-light);
+  --border-strong: var(--border-strong-light);
+  --border-focus: var(--brand-primary);
+
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-muted: var(--text-muted-light);
+
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  /* Layered realistic depth shadows (Light — Warm Paper Elevation) */
+  --shadow-card:
+    0 1px 1px rgba(19, 22, 31, 0.03),
+    0 2px 6px rgba(19, 22, 31, 0.035),
+    0 10px 24px -10px rgba(19, 22, 31, 0.06);
+  --shadow-elevated:
+    0 2px 4px rgba(19, 22, 31, 0.05),
+    0 12px 28px -6px rgba(19, 22, 31, 0.12),
+    0 24px 48px -12px rgba(19, 22, 31, 0.1);
+  --shadow-kpi-hover:
+    0 2px 4px rgba(19, 22, 31, 0.05),
+    0 10px 22px -6px color-mix(in oklab, var(--brand-primary) 16%, rgba(19, 22, 31, 0.08));
+  --scroll-shadow-color: rgba(19, 22, 31, 0.14);
+
+  /* Native browser UI accent */
+  accent-color: var(--brand-primary);
 
   /* Radius */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-sm: 0.4375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
 
   /* Default Reactive Density Tokens (comfortable) */
   --density: comfortable;
-  --space-panel-x: 1.125rem;
-  --space-panel-y: 1rem;
-  --space-panel-head-y: 0.75rem;
-  --space-kpi-x: 1rem;
-  --space-kpi-y: 0.875rem;
+  --space-panel-x: 1.1875rem;
+  --space-panel-y: 1.0625rem;
+  --space-panel-head-y: 0.8125rem;
+  --space-kpi-x: 1.0625rem;
+  --space-kpi-y: 0.9375rem;
   --space-cell-y: 0.5625rem;
-  --space-cell-x: 0.6875rem;
-  --space-section-gap: 1rem;
+  --space-cell-x: 0.75rem;
+  --space-section-gap: 1.0625rem;
 }
 
-.dark {
-  /* Brand & Financial Accents (Obsidian Ledger Dark) */
-  --brand-primary: #3b82f6;
-  --brand-primary-hover: #2563eb;
-  --brand-primary-soft: rgba(59, 130, 246, 0.14);
-  --brand-gold: #e0a93b;
-  --brand-gold-soft: rgba(224, 169, 59, 0.14);
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
 
-  /* Financial Semantics (Dark) */
-  --fin-profit: #34d399;
-  --fin-profit-bg: rgba(16, 185, 129, 0.12);
-  --fin-loss: #fb7185;
-  --fin-loss-bg: rgba(244, 63, 94, 0.13);
-  --fin-warning: #fbbf24;
-  --fin-warning-bg: rgba(245, 158, 11, 0.13);
-  --fin-asset: #60a5fa;
-  --fin-asset-bg: rgba(59, 130, 246, 0.14);
-  --fin-liability: #2dd4bf;
-  --fin-liability-bg: rgba(20, 184, 166, 0.12);
+/* Explicit User Theme Override via color-scheme */
+html[data-theme="light"],
+html:not(.dark) {
+  color-scheme: light;
+}
 
-  /* Surfaces (Obsidian Graphite Stepping — Layered Depth) */
-  --surface-canvas: #080c14;
-  --surface-sidebar: #0c121d;
-  --surface-header: rgba(12, 18, 29, 0.9);
-  --surface-card: #111826;
-  --surface-elevated: #162033;
-  --surface-subtle: #0e1522;
-  --surface-hover: rgba(148, 163, 184, 0.08);
-  --surface-selected: rgba(59, 130, 246, 0.15);
-  --surface-table-head: #0d1421;
-  --surface-zebra: rgba(255, 255, 255, 0.018);
+html[data-theme="dark"],
+html.dark {
+  color-scheme: dark;
 
-  /* Borders (Dark) */
-  --border-hairline: rgba(148, 163, 184, 0.1);
-  --border-default: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --border-focus: #3b82f6;
+  /* Fallback assignments for browsers without light-dark() */
+  --brand-primary: var(--brand-primary-dark);
+  --brand-primary-hover: var(--brand-primary-hover-dark);
+  --brand-primary-soft: color-mix(in oklab, var(--brand-primary-dark) 16%, transparent);
+  --brand-gold: var(--brand-gold-dark);
+  --brand-gold-soft: color-mix(in oklab, var(--brand-gold-dark) 16%, transparent);
 
-  /* Text (Dark) */
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #8b9bb4;
+  --fin-profit: var(--fin-profit-dark);
+  --fin-profit-bg: color-mix(in oklab, var(--fin-profit-dark) 14%, transparent);
+  --fin-loss: var(--fin-loss-dark);
+  --fin-loss-bg: color-mix(in oklab, var(--fin-loss-dark) 15%, transparent);
+  --fin-warning: var(--fin-warning-dark);
+  --fin-warning-bg: color-mix(in oklab, var(--fin-warning-dark) 15%, transparent);
+  --fin-asset: var(--fin-asset-dark);
+  --fin-asset-bg: color-mix(in oklab, var(--fin-asset-dark) 15%, transparent);
+  --fin-liability: var(--fin-liability-dark);
+  --fin-liability-bg: color-mix(in oklab, var(--fin-liability-dark) 14%, transparent);
 
-  /* Elevation & Depth (Dark — Top Hairline Highlight + Ambient Shadow) */
-  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.28);
-  --shadow-elevated: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 40px rgba(0, 0, 0, 0.48);
-  --shadow-kpi-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.36);
+  --surface-canvas: var(--surface-canvas-dark);
+  --surface-sidebar: var(--surface-sidebar-dark);
+  --surface-header: var(--surface-header-dark);
+  --surface-card: var(--surface-card-dark);
+  --surface-elevated: var(--surface-elevated-dark);
+  --surface-subtle: var(--surface-subtle-dark);
+  --surface-hover: var(--surface-hover-dark);
+  --surface-selected: color-mix(in oklab, var(--brand-primary-dark) 16%, transparent);
+  --surface-table-head: var(--surface-table-head-dark);
+  --surface-zebra: var(--surface-zebra-dark);
+
+  --border-hairline: var(--border-hairline-dark);
+  --border-default: var(--border-default-dark);
+  --border-strong: var(--border-strong-dark);
+  --border-focus: var(--brand-primary-dark);
+
+  --text-primary: var(--text-primary-dark);
+  --text-secondary: var(--text-secondary-dark);
+  --text-muted: var(--text-muted-dark);
+
+  --scrollbar-track: var(--scrollbar-track-dark);
+  --scrollbar-thumb: var(--scrollbar-thumb-dark);
+
+  /* Layered specular top hairline + multi-layer dark ambient depth */
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 8px 24px -8px rgba(0, 0, 0, 0.44);
+  --shadow-elevated:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 4px 12px rgba(0, 0, 0, 0.42),
+    0 20px 50px -10px rgba(0, 0, 0, 0.65);
+  --shadow-kpi-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.085),
+    0 4px 10px rgba(0, 0, 0, 0.36),
+    0 12px 28px -8px rgba(0, 0, 0, 0.54);
+  --scroll-shadow-color: rgba(0, 0, 0, 0.48);
+}
+
+/* Native CSS light-dark() Resolution (Modern Web Platform Baseline) */
+@supports (color: light-dark(white, black)) {
+  :root,
+  html[data-theme="dark"],
+  html.dark,
+  html[data-theme="light"],
+  html:not(.dark) {
+    --brand-primary: light-dark(var(--brand-primary-light), var(--brand-primary-dark));
+    --brand-primary-hover: light-dark(var(--brand-primary-hover-light), var(--brand-primary-hover-dark));
+    --brand-gold: light-dark(var(--brand-gold-light), var(--brand-gold-dark));
+
+    --fin-profit: light-dark(var(--fin-profit-light), var(--fin-profit-dark));
+    --fin-loss: light-dark(var(--fin-loss-light), var(--fin-loss-dark));
+    --fin-warning: light-dark(var(--fin-warning-light), var(--fin-warning-dark));
+    --fin-asset: light-dark(var(--fin-asset-light), var(--fin-asset-dark));
+    --fin-liability: light-dark(var(--fin-liability-light), var(--fin-liability-dark));
+
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --surface-sidebar: light-dark(var(--surface-sidebar-light), var(--surface-sidebar-dark));
+    --surface-header: light-dark(var(--surface-header-light), var(--surface-header-dark));
+    --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+    --surface-table-head: light-dark(var(--surface-table-head-light), var(--surface-table-head-dark));
+    --surface-zebra: light-dark(var(--surface-zebra-light), var(--surface-zebra-dark));
+
+    --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
+    --border-default: light-dark(var(--border-default-light), var(--border-default-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --border-focus: var(--brand-primary);
+
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+}
+
+/* High Contrast User Preference Support */
+@media (prefers-contrast: more) {
+  :root,
+  html.dark,
+  html:not(.dark) {
+    --border-hairline: color-mix(in oklab, var(--text-primary) 24%, transparent);
+    --border-default: color-mix(in oklab, var(--text-primary) 38%, transparent);
+    --border-strong: color-mix(in oklab, var(--text-primary) 62%, transparent);
+    --text-muted: var(--text-secondary);
+  }
+}
+
+/* Windows High Contrast / Forced Colors Mode Support */
+@media (forced-colors: active) {
+  :root,
+  html.dark,
+  html:not(.dark) {
+    --surface-canvas: Canvas;
+    --surface-sidebar: Canvas;
+    --surface-header: Canvas;
+    --surface-card: Canvas;
+    --surface-elevated: Canvas;
+    --surface-subtle: Canvas;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-muted: GrayText;
+    --border-hairline: CanvasText;
+    --border-default: CanvasText;
+    --border-strong: CanvasText;
+    --border-focus: Highlight;
+    --brand-primary: Highlight;
+    --brand-gold: Highlight;
+    --shadow-card: none;
+    --shadow-elevated: none;
+    --shadow-kpi-hover: none;
+  }
 }
 
 /* Reactive Density Modes (Attribute Fallback + Modern @container style()) */
@@ -130,10 +325,10 @@
   --space-panel-x: 0.875rem;
   --space-panel-y: 0.75rem;
   --space-panel-head-y: 0.5625rem;
-  --space-kpi-x: 0.75rem;
-  --space-kpi-y: 0.625rem;
+  --space-kpi-x: 0.8125rem;
+  --space-kpi-y: 0.6875rem;
   --space-cell-y: 0.375rem;
-  --space-cell-x: 0.5rem;
+  --space-cell-x: 0.5625rem;
   --space-section-gap: 0.75rem;
 }
 
@@ -142,10 +337,10 @@
   --space-panel-x: 1.5rem;
   --space-panel-y: 1.375rem;
   --space-panel-head-y: 1rem;
-  --space-kpi-x: 1.25rem;
-  --space-kpi-y: 1.125rem;
+  --space-kpi-x: 1.3125rem;
+  --space-kpi-y: 1.1875rem;
   --space-cell-y: 0.75rem;
-  --space-cell-x: 0.875rem;
+  --space-cell-x: 0.9375rem;
   --space-section-gap: 1.375rem;
 }
 
@@ -154,7 +349,7 @@
     padding: 0.75rem 0.875rem;
   }
   .eios-kpi-card {
-    padding: 0.625rem 0.75rem;
+    padding: 0.6875rem 0.8125rem;
   }
 }
 
@@ -163,6 +358,6 @@
     padding: 1.375rem 1.5rem;
   }
   .eios-kpi-card {
-    padding: 1.125rem 1.25rem;
+    padding: 1.1875rem 1.3125rem;
   }
 }

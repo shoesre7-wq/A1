@@ -9,6 +9,7 @@ import {
   RefreshCw,
   X,
 } from 'lucide-react';
+import { closeTopLayerDialog } from '../../lib/topLayer';
 
 export function PageHeader({
   domainLabel,
@@ -23,21 +24,34 @@ export function PageHeader({
 }) {
   return (
     <div
-      className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between pb-3.5 border-b"
+      className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-4 border-b"
       style={{ borderColor: 'var(--border-default)' }}
     >
-      <div className="space-y-1 min-w-0">
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] truncate" style={{ color: 'var(--brand-primary)' }}>
-          <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: 'var(--brand-gold)' }} aria-hidden="true" />
+      <div className="space-y-1.5 min-w-0">
+        <div
+          className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] max-w-full"
+          style={{ color: 'var(--brand-primary)' }}
+        >
+          <span
+            className="inline-block w-2 h-2 rounded-full shrink-0"
+            style={{ backgroundColor: 'var(--brand-gold)' }}
+            aria-hidden="true"
+          />
           <span className="truncate">{domainLabel}</span>
         </div>
         <h1
-          className="text-lg sm:text-[21px] font-bold tracking-tight text-balance leading-tight"
-          style={{ color: 'var(--text-primary)' }}
+          className="font-display font-bold tracking-tight leading-[1.18]"
+          style={{
+            fontSize: 'var(--text-page-title)',
+            color: 'var(--text-primary)',
+          }}
         >
           {title}
         </h1>
-        <p className="text-xs max-w-2xl leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p
+          className="text-xs max-w-[70ch] leading-relaxed"
+          style={{ color: 'var(--text-muted)' }}
+        >
           {subtitle}
         </p>
       </div>
@@ -68,6 +82,15 @@ export function KpiCard({
       ? 'var(--fin-loss)'
       : 'var(--text-muted)';
 
+  const accentBar =
+    tone === 'positive'
+      ? 'var(--fin-profit)'
+      : tone === 'warning'
+      ? 'var(--brand-gold)'
+      : tone === 'danger'
+      ? 'var(--fin-loss)'
+      : 'var(--brand-primary)';
+
   const toneBg =
     tone === 'positive'
       ? 'var(--fin-profit-bg)'
@@ -75,7 +98,7 @@ export function KpiCard({
       ? 'var(--fin-warning-bg)'
       : tone === 'danger'
       ? 'var(--fin-loss-bg)'
-      : 'var(--surface-subtle)';
+      : 'var(--brand-primary-soft)';
 
   const TrendIcon =
     tone === 'positive' ? ArrowUpRight : tone === 'danger' ? ArrowDownRight : Minus;
@@ -85,32 +108,34 @@ export function KpiCard({
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`eios-kpi-card text-left w-full flex flex-col justify-between gap-1.5 ${
-        onClick ? 'eios-kpi-card-interactive eios-focus cursor-pointer' : ''
+      className={`eios-kpi-card text-left w-full flex flex-col justify-between gap-2 ${
+        onClick ? 'eios-kpi-card-interactive eios-focus' : ''
       }`}
+      style={{ '--kpi-accent': accentBar } as React.CSSProperties}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-1.5">
         <span
-          className="text-[11px] font-medium uppercase tracking-[0.04em] truncate"
+          className="text-[10px] font-semibold uppercase tracking-[0.04em] truncate"
           style={{ color: 'var(--text-muted)' }}
+          title={label}
         >
           {label}
         </span>
         <span
           className="w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0"
-          style={{ backgroundColor: toneBg, color: toneColor }}
+          style={{ backgroundColor: toneBg, color: tone === 'neutral' ? 'var(--brand-primary)' : toneColor }}
           aria-hidden="true"
         >
           <TrendIcon className="w-3 h-3" />
         </span>
       </div>
       <div
-        className="text-base sm:text-[19px] font-bold font-mono tabular-nums leading-tight tracking-tight truncate"
+        className="eios-kpi-value font-bold font-mono tabular-nums leading-tight tracking-tight truncate"
         style={{ color: 'var(--text-primary)' }}
       >
         {value}
       </div>
-      <div className="text-[11px] font-medium truncate" style={{ color: toneColor }}>
+      <div className="text-[10.5px] font-medium truncate" style={{ color: toneColor }} title={meta}>
         {meta}
       </div>
     </Tag>
@@ -135,13 +160,13 @@ export function Panel({
       <div className="eios-panel-head flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="min-w-0">
           <h2
-            className="text-[13px] font-semibold tracking-tight truncate"
+            className="text-[13.5px] font-bold tracking-tight leading-snug"
             style={{ color: 'var(--text-primary)' }}
           >
             {title}
           </h2>
           {subtitle && (
-            <p className="text-[11px] truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[11px] leading-snug mt-0.5" style={{ color: 'var(--text-muted)' }}>
               {subtitle}
             </p>
           )}
@@ -220,18 +245,38 @@ export function StatusLabel({
 
   const styleMap =
     resolvedTone === 'success'
-      ? { backgroundColor: 'var(--fin-profit-bg)', color: 'var(--fin-profit)' }
+      ? {
+          backgroundColor: 'var(--fin-profit-bg)',
+          color: 'var(--fin-profit)',
+          borderColor: 'color-mix(in oklab, var(--fin-profit) 24%, transparent)',
+        }
       : resolvedTone === 'warning'
-      ? { backgroundColor: 'var(--fin-warning-bg)', color: 'var(--fin-warning)' }
+      ? {
+          backgroundColor: 'var(--fin-warning-bg)',
+          color: 'var(--fin-warning)',
+          borderColor: 'color-mix(in oklab, var(--fin-warning) 26%, transparent)',
+        }
       : resolvedTone === 'danger'
-      ? { backgroundColor: 'var(--fin-loss-bg)', color: 'var(--fin-loss)' }
+      ? {
+          backgroundColor: 'var(--fin-loss-bg)',
+          color: 'var(--fin-loss)',
+          borderColor: 'color-mix(in oklab, var(--fin-loss) 26%, transparent)',
+        }
       : resolvedTone === 'info'
-      ? { backgroundColor: 'var(--fin-asset-bg)', color: 'var(--fin-asset)' }
-      : { backgroundColor: 'var(--surface-subtle)', color: 'var(--text-secondary)' };
+      ? {
+          backgroundColor: 'var(--fin-asset-bg)',
+          color: 'var(--fin-asset)',
+          borderColor: 'color-mix(in oklab, var(--fin-asset) 24%, transparent)',
+        }
+      : {
+          backgroundColor: 'var(--surface-subtle)',
+          color: 'var(--text-secondary)',
+          borderColor: 'var(--border-hairline)',
+        };
 
   return (
     <span
-      className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold tracking-[0.02em] rounded-md whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-semibold tracking-[0.03em] rounded-md border whitespace-nowrap"
       style={styleMap}
     >
       <span
@@ -258,18 +303,18 @@ export function FeedbackBanner({
       ? {
           backgroundColor: 'var(--fin-loss-bg)',
           color: 'var(--fin-loss)',
-          borderColor: 'color-mix(in srgb, var(--fin-loss) 30%, transparent)',
+          borderColor: 'color-mix(in oklab, var(--fin-loss) 32%, transparent)',
         }
       : type === 'success'
       ? {
           backgroundColor: 'var(--fin-profit-bg)',
           color: 'var(--fin-profit)',
-          borderColor: 'color-mix(in srgb, var(--fin-profit) 30%, transparent)',
+          borderColor: 'color-mix(in oklab, var(--fin-profit) 32%, transparent)',
         }
       : {
           backgroundColor: 'var(--fin-asset-bg)',
           color: 'var(--fin-asset)',
-          borderColor: 'color-mix(in srgb, var(--fin-asset) 30%, transparent)',
+          borderColor: 'color-mix(in oklab, var(--fin-asset) 32%, transparent)',
         };
 
   const Icon = type === 'error' ? AlertTriangle : type === 'success' ? CheckCircle2 : Info;
@@ -322,7 +367,7 @@ export function EmptyState({
 }) {
   return (
     <div
-      className="flex flex-col items-center justify-center text-center py-9 px-5 rounded-lg border border-dashed"
+      className="flex flex-col items-center justify-center text-center py-9 px-5 rounded-xl border border-dashed"
       style={{
         borderColor: 'var(--border-strong)',
         backgroundColor: 'var(--surface-subtle)',
@@ -384,7 +429,7 @@ export function DataTable<T extends Record<string, any> = any>({
       tabIndex={0}
       role="region"
       aria-label={caption}
-      className="eios-table-region"
+      className="eios-table-region eios-scroll-shadows"
     >
       <table className="eios-table">
         <caption className="visually-hidden">{caption}</caption>
@@ -429,8 +474,8 @@ export function DataTable<T extends Record<string, any> = any>({
 }
 
 /**
- * Native <dialog>-backed DrillDownDrawer with top-layer rendering,
- * Esc + click-outside light dismiss, and scroll-chaining protection.
+ * Native `<dialog>`-backed DrillDownDrawer with `@starting-style` + `allow-discrete`
+ * smooth top-layer entry/exit animations, Esc + light-dismiss support, and scroll-chaining protection.
  */
 export function DrillDownDrawer({
   open,
@@ -455,11 +500,9 @@ export function DrillDownDrawer({
     if (open && !dialog.open) {
       dialog.showModal();
     } else if (!open && dialog.open) {
-      dialog.close();
+      closeTopLayerDialog(dialog);
     }
   }, [open]);
-
-  if (!open) return null;
 
   return (
     <dialog
@@ -484,7 +527,7 @@ export function DrillDownDrawer({
           e.clientY < rect.top ||
           e.clientY > rect.bottom;
         if (outside) {
-          dialogRef.current?.close();
+          closeTopLayerDialog(dialogRef.current);
         }
       }}
       className="eios-dialog eios-drawer"
@@ -496,31 +539,27 @@ export function DrillDownDrawer({
         <div className="min-w-0">
           <h1
             id={titleId}
-            className="text-base font-semibold truncate"
+            className="text-base font-bold truncate"
             style={{ color: 'var(--text-primary)' }}
           >
             {title}
           </h1>
           {subtitle && (
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>
               {subtitle}
             </p>
           )}
         </div>
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
-          className="eios-focus p-1.5 rounded-md border transition-colors"
-          style={{
-            borderColor: 'var(--border-default)',
-            color: 'var(--text-muted)',
-          }}
+          onClick={() => closeTopLayerDialog(dialogRef.current)}
+          className="eios-btn eios-btn-secondary eios-focus !min-h-8 !px-2"
           aria-label="Tutup panel detail"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto p-6 space-y-5">{children}</div>
+      <div className="flex-1 overflow-y-auto p-6 space-y-5 eios-scroll-shadows">{children}</div>
     </dialog>
   );
 }

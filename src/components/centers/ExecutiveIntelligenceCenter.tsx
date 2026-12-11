@@ -182,8 +182,7 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('data-input')}
-              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-md text-white whitespace-nowrap"
-              style={{ backgroundColor: 'var(--fin-profit)' }}
+              className="eios-btn eios-btn-profit eios-focus"
             >
               <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
               Input Data
@@ -191,12 +190,7 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('blueprint')}
-              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap"
-              style={{
-                borderColor: 'var(--border-default)',
-                backgroundColor: 'var(--surface-card)',
-                color: 'var(--text-secondary)',
-              }}
+              className="eios-btn eios-btn-secondary eios-focus"
             >
               <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
               Alur &amp; Panduan
@@ -204,12 +198,7 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('graph')}
-              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap"
-              style={{
-                borderColor: 'var(--border-default)',
-                backgroundColor: 'var(--surface-card)',
-                color: 'var(--text-secondary)',
-              }}
+              className="eios-btn eios-btn-secondary eios-focus"
             >
               <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
               Graph
@@ -217,8 +206,7 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('ai-analyst')}
-              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-md text-white whitespace-nowrap"
-              style={{ backgroundColor: 'var(--brand-primary)' }}
+              className="eios-btn eios-btn-primary eios-focus"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               Ask AI
@@ -233,18 +221,26 @@ export function ExecutiveIntelligenceCenter({
 
       {(data?.entityScorecard || []).length === 0 && (data?.insights || []).length === 0 && (
         <div
-          className="rounded-lg border px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3"
+          className="relative overflow-hidden rounded-xl border px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
           style={{
-            borderColor: 'color-mix(in srgb, var(--brand-primary) 30%, transparent)',
-            backgroundColor: 'var(--brand-primary-soft)',
+            borderColor: 'color-mix(in oklab, var(--brand-primary) 30%, transparent)',
+            backgroundColor: 'var(--surface-card)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
-          <div className="space-y-0.5">
-            <div className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+          <div
+            className="absolute inset-x-0 top-0 h-[2.5px]"
+            style={{
+              background: 'linear-gradient(to right var(--in-oklab), var(--brand-gold), var(--brand-primary))',
+            }}
+            aria-hidden="true"
+          />
+          <div className="space-y-1">
+            <div className="text-xs font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
               Workspace Bersih — Siap untuk Data Perusahaan Anda atau Simulasi Template Enterprise
             </div>
-            <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-              Muat data template multi-entitas (Holding & Anak Usaha) dengan 1 klik untuk mengeksplorasi Sankey P&L Flow, Financial Waterfall, dan Scorecard, atau input data perusahaan Anda sendiri.
+            <p className="text-[11.5px] max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
+              Muat data template multi-entitas (Holding &amp; Anak Usaha) dengan 1 klik untuk mengeksplorasi Sankey P&amp;L Flow, Financial Waterfall, dan Scorecard, atau input data perusahaan Anda sendiri.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -252,8 +248,7 @@ export function ExecutiveIntelligenceCenter({
               type="button"
               disabled={loadingTemplate}
               onClick={handleLoadEnterpriseTemplate}
-              className="eios-focus inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md text-white whitespace-nowrap disabled:opacity-50"
-              style={{ backgroundColor: 'var(--brand-primary)' }}
+              className="eios-btn eios-btn-primary eios-focus"
             >
               <Database className="w-3.5 h-3.5" aria-hidden="true" />
               {loadingTemplate ? 'Memuat Template...' : 'Muat Template Enterprise'}
@@ -261,12 +256,7 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('data-input')}
-              className="eios-focus inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border whitespace-nowrap"
-              style={{
-                borderColor: 'var(--border-strong)',
-                backgroundColor: 'var(--surface-card)',
-                color: 'var(--text-primary)',
-              }}
+              className="eios-btn eios-btn-secondary eios-focus"
             >
               <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
               Input Manual
@@ -504,18 +494,24 @@ export function ExecutiveIntelligenceCenter({
               {(data?.insights || []).map((ins: any) => (
                 <div
                   key={ins.id}
-                  className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2"
+                  className="p-3.5 rounded-xl border space-y-2.5"
+                  style={{
+                    borderColor: 'var(--border-default)',
+                    backgroundColor: 'var(--surface-subtle)',
+                  }}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        <span className="font-mono font-medium text-slate-700 dark:text-slate-300">{ins.insight_code}</span>
-                        <span>·</span>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        <span className="font-mono font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                          {ins.insight_code}
+                        </span>
+                        <span aria-hidden="true">·</span>
                         <span>{ins.period_code}</span>
-                        <span>·</span>
+                        <span aria-hidden="true">·</span>
                         <span>Keyakinan {ins.confidence_pct}%</span>
                       </div>
-                      <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
                         {ins.title}
                       </h3>
                     </div>
@@ -525,46 +521,60 @@ export function ExecutiveIntelligenceCenter({
                     </div>
                   </div>
 
-                  <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                  <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     {ins.summary}
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                     {(ins.supporting_evidence || []).map((ev: any, i: number) => (
                       <div
                         key={i}
-                        className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]"
+                        className="px-2.5 py-2 rounded-lg border"
+                        style={{
+                          borderColor: 'var(--border-hairline)',
+                          backgroundColor: 'var(--surface-card)',
+                        }}
                       >
-                        <div className="font-mono text-[10px] text-sky-700 dark:text-sky-400">
+                        <div className="font-mono text-[10px] font-semibold" style={{ color: 'var(--brand-primary)' }}>
                           {ev.objectType} · {ev.objectId}
                         </div>
-                        <div className="text-slate-700 dark:text-slate-300 truncate">{ev.fact}</div>
+                        <div className="truncate mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                          {ev.fact}
+                        </div>
                       </div>
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200 dark:border-slate-800">
-                    <div className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t"
+                    style={{ borderColor: 'var(--border-hairline)' }}
+                  >
+                    <div className="text-[11px] font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
                       Dampak:{' '}
-                      <span className={ins.financial_impact_idr >= 0 ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-rose-700 dark:text-rose-400 font-semibold'}>
+                      <span
+                        className="font-semibold"
+                        style={{ color: ins.financial_impact_idr >= 0 ? 'var(--fin-profit)' : 'var(--fin-loss)' }}
+                      >
                         {ins.financial_impact_idr >= 0 ? '+' : ''}
                         {formatCurrency(ins.financial_impact_idr, currency, usdRate, true)}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => setSelectedInsight(ins)}
-                        className="px-2.5 py-1 text-[11px] font-medium rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap"
+                        className="eios-btn eios-btn-secondary eios-focus !min-h-7 !px-2.5 !text-[11px]"
                       >
                         Investigasi
                       </button>
                       {ins.status !== 'CONVERTED_TO_DECISION' && (
                         <button
+                          type="button"
                           onClick={() => convertInsightToDecision(ins)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded bg-sky-700 hover:bg-sky-800 text-white whitespace-nowrap"
+                          className="eios-btn eios-btn-primary eios-focus !min-h-7 !px-2.5 !text-[11px]"
                         >
                           Keputusan
-                          <ArrowRight className="w-3 h-3" />
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
                         </button>
                       )}
                     </div>
@@ -579,43 +589,53 @@ export function ExecutiveIntelligenceCenter({
             title="Skor Kinerja Per Entitas"
             subtitle="Klik baris entitas untuk memfilter platform"
           >
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+            <div tabIndex={0} role="region" aria-label="Skor kinerja per entitas" className="eios-table-region eios-scroll-shadows">
+              <table className="eios-table">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[11px]">
-                    <th className="py-1.5 px-2 text-left font-medium">Entitas</th>
-                    <th className="py-1.5 px-2 text-left font-medium">Tipe</th>
-                    <th className="py-1.5 px-2 text-right font-medium">Pendapatan</th>
-                    <th className="py-1.5 px-2 text-right font-medium">Laba Bersih</th>
-                    <th className="py-1.5 px-2 text-right font-medium">Margin</th>
-                    <th className="py-1.5 px-2 text-right font-medium">CR</th>
-                    <th className="py-1.5 px-2 text-right font-medium">Risiko</th>
+                  <tr>
+                    <th scope="col" className="text-left">Entitas</th>
+                    <th scope="col" className="text-left">Tipe</th>
+                    <th scope="col" className="text-right">Pendapatan</th>
+                    <th scope="col" className="text-right">Laba Bersih</th>
+                    <th scope="col" className="text-right">Margin</th>
+                    <th scope="col" className="text-right">CR</th>
+                    <th scope="col" className="text-right">Risiko</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                <tbody>
                   {(data?.entityScorecard || []).map((ent: any) => (
                     <tr
                       key={ent.id}
                       onClick={() => onSelectEntity(ent.id)}
-                      className={`cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
-                        entityId === ent.id ? 'bg-sky-50/70 dark:bg-sky-950/30' : ''
-                      }`}
+                      className="cursor-pointer"
+                      style={
+                        entityId === ent.id
+                          ? { backgroundColor: 'var(--surface-selected)' }
+                          : undefined
+                      }
                     >
-                      <td className="py-1.5 px-2 font-medium text-slate-900 dark:text-slate-100">
+                      <td className="font-semibold" style={{ color: 'var(--text-primary)' }}>
                         <div className="truncate max-w-[180px]">{ent.name}</div>
-                        <div className="text-[10px] font-mono text-slate-500">{ent.code}</div>
+                        <div className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                          {ent.code}
+                        </div>
                       </td>
-                      <td className="py-1.5 px-2 text-[11px] text-slate-600 dark:text-slate-400">{ent.entity_type}</td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                      <td className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {ent.entity_type}
+                      </td>
+                      <td className="text-right font-mono tabular-nums">
                         {formatCurrency(ent.revenue, currency, usdRate, true)}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums">
+                      <td className="text-right font-mono tabular-nums">
                         {formatCurrency(ent.netProfit, currency, usdRate, true)}
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums">{ent.netMarginPct}%</td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums">{ent.currentRatio}x</td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                        <span className={ent.maxRiskScore >= 15 ? 'text-rose-600 dark:text-rose-400 font-semibold' : ''}>
+                      <td className="text-right font-mono tabular-nums">{ent.netMarginPct}%</td>
+                      <td className="text-right font-mono tabular-nums">{ent.currentRatio}x</td>
+                      <td className="text-right font-mono tabular-nums">
+                        <span
+                          className={ent.maxRiskScore >= 15 ? 'font-bold' : ''}
+                          style={ent.maxRiskScore >= 15 ? { color: 'var(--fin-loss)' } : undefined}
+                        >
                           {ent.maxRiskScore}/25
                         </span>
                       </td>
@@ -634,21 +654,24 @@ export function ExecutiveIntelligenceCenter({
             subtitle="Simulasi sensitivitas lintas domain"
             rightSlot={
               <button
+                type="button"
                 onClick={() => runSimulation(simParams)}
                 disabled={simRunning}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded bg-sky-700 hover:bg-sky-800 text-white disabled:opacity-60 whitespace-nowrap"
+                className="eios-btn eios-btn-primary eios-focus !min-h-7 !px-2.5 !text-[11px]"
               >
-                <Play className="w-3 h-3" />
+                <Play className="w-3 h-3" aria-hidden="true" />
                 {simRunning ? 'Menghitung...' : 'Simulasikan'}
               </button>
             }
           >
             <div className="space-y-3">
-              <div className="space-y-2 text-xs">
+              <div className="space-y-2.5 text-xs">
                 <div>
                   <div className="flex justify-between mb-0.5">
-                    <span className="text-slate-600 dark:text-slate-300">Pendapatan (%)</span>
-                    <span className="font-mono font-semibold">{simParams.revenueDeltaPct >= 0 ? '+' : ''}{simParams.revenueDeltaPct}%</span>
+                    <span style={{ color: 'var(--text-secondary)' }}>Pendapatan (%)</span>
+                    <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {simParams.revenueDeltaPct >= 0 ? '+' : ''}{simParams.revenueDeltaPct}%
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -657,14 +680,17 @@ export function ExecutiveIntelligenceCenter({
                     step={1}
                     value={simParams.revenueDeltaPct}
                     onChange={(e) => setSimParams({ ...simParams, revenueDeltaPct: Number(e.target.value) })}
-                    className="w-full accent-sky-600"
+                    className="w-full"
+                    style={{ accentColor: 'var(--brand-primary)' }}
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-0.5">
-                    <span className="text-slate-600 dark:text-slate-300">Material / COGS (%)</span>
-                    <span className="font-mono font-semibold">{simParams.materialCostDeltaPct >= 0 ? '+' : ''}{simParams.materialCostDeltaPct}%</span>
+                    <span style={{ color: 'var(--text-secondary)' }}>Material / COGS (%)</span>
+                    <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {simParams.materialCostDeltaPct >= 0 ? '+' : ''}{simParams.materialCostDeltaPct}%
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -673,14 +699,17 @@ export function ExecutiveIntelligenceCenter({
                     step={1}
                     value={simParams.materialCostDeltaPct}
                     onChange={(e) => setSimParams({ ...simParams, materialCostDeltaPct: Number(e.target.value) })}
-                    className="w-full accent-sky-600"
+                    className="w-full"
+                    style={{ accentColor: 'var(--brand-primary)' }}
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-0.5">
-                    <span className="text-slate-600 dark:text-slate-300">Suku Bunga / IBR (bps)</span>
-                    <span className="font-mono font-semibold">{simParams.ibrDeltaBps >= 0 ? '+' : ''}{simParams.ibrDeltaBps} bps</span>
+                    <span style={{ color: 'var(--text-secondary)' }}>Suku Bunga / IBR (bps)</span>
+                    <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {simParams.ibrDeltaBps >= 0 ? '+' : ''}{simParams.ibrDeltaBps} bps
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -689,14 +718,17 @@ export function ExecutiveIntelligenceCenter({
                     step={25}
                     value={simParams.ibrDeltaBps}
                     onChange={(e) => setSimParams({ ...simParams, ibrDeltaBps: Number(e.target.value) })}
-                    className="w-full accent-sky-600"
+                    className="w-full"
+                    style={{ accentColor: 'var(--brand-primary)' }}
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between mb-0.5">
-                    <span className="text-slate-600 dark:text-slate-300">Kurs USD/IDR (%)</span>
-                    <span className="font-mono font-semibold">{simParams.fxDeltaPct >= 0 ? '+' : ''}{simParams.fxDeltaPct}%</span>
+                    <span style={{ color: 'var(--text-secondary)' }}>Kurs USD/IDR (%)</span>
+                    <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {simParams.fxDeltaPct >= 0 ? '+' : ''}{simParams.fxDeltaPct}%
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -705,42 +737,59 @@ export function ExecutiveIntelligenceCenter({
                     step={1}
                     value={simParams.fxDeltaPct}
                     onChange={(e) => setSimParams({ ...simParams, fxDeltaPct: Number(e.target.value) })}
-                    className="w-full accent-sky-600"
+                    className="w-full"
+                    style={{ accentColor: 'var(--brand-primary)' }}
                   />
                 </div>
 
-                <label className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200 dark:border-slate-800 cursor-pointer text-[11px]">
-                  <span className="text-slate-700 dark:text-slate-200 font-medium">
+                <label
+                  className="flex items-center justify-between gap-2 pt-2 border-t cursor-pointer text-[11.5px]"
+                  style={{ borderColor: 'var(--border-hairline)' }}
+                >
+                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
                     Peremajaan CAPEX (+Rp 4,8 M)
                   </span>
                   <input
                     type="checkbox"
                     checked={simParams.replaceCncMachine}
                     onChange={(e) => setSimParams({ ...simParams, replaceCncMachine: e.target.checked })}
-                    className="w-3.5 h-3.5 accent-sky-600 rounded"
+                    className="w-4 h-4 rounded"
+                    style={{ accentColor: 'var(--brand-primary)' }}
                   />
                 </label>
               </div>
 
               {simResult && (
-                <div className="space-y-3 pt-2.5 border-t border-slate-200 dark:border-slate-800">
+                <div className="space-y-3 pt-3 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-2.5 rounded border border-slate-200 dark:border-slate-800">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Laba Bersih Simulasi</div>
-                      <div className="text-xs font-mono font-semibold tabular-nums mt-0.5">
+                    <div
+                      className="p-2.5 rounded-lg border"
+                      style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
+                    >
+                      <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>Laba Bersih Simulasi</div>
+                      <div className="text-xs font-mono font-bold tabular-nums mt-0.5" style={{ color: 'var(--text-primary)' }}>
                         {formatCurrency(simResult.simulated.netProfit, currency, usdRate, true)}
                       </div>
-                      <div className={`text-[10px] font-mono mt-0.5 ${simResult.simulated.netProfitDelta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                      <div
+                        className="text-[10.5px] font-mono font-semibold mt-0.5"
+                        style={{ color: simResult.simulated.netProfitDelta >= 0 ? 'var(--fin-profit)' : 'var(--fin-loss)' }}
+                      >
                         {simResult.simulated.netProfitDelta >= 0 ? '+' : ''}
                         {formatCurrency(simResult.simulated.netProfitDelta, currency, usdRate, true)}
                       </div>
                     </div>
-                    <div className="p-2.5 rounded border border-slate-200 dark:border-slate-800">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">Kas Bebas Proyeksi</div>
-                      <div className="text-xs font-mono font-semibold tabular-nums mt-0.5">
+                    <div
+                      className="p-2.5 rounded-lg border"
+                      style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
+                    >
+                      <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>Kas Bebas Proyeksi</div>
+                      <div className="text-xs font-mono font-bold tabular-nums mt-0.5" style={{ color: 'var(--text-primary)' }}>
                         {formatCurrency(simResult.simulated.availableCash, currency, usdRate, true)}
                       </div>
-                      <div className={`text-[10px] font-mono mt-0.5 ${simResult.simulated.cashDelta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                      <div
+                        className="text-[10.5px] font-mono font-semibold mt-0.5"
+                        style={{ color: simResult.simulated.cashDelta >= 0 ? 'var(--fin-profit)' : 'var(--fin-warning)' }}
+                      >
                         {simResult.simulated.cashDelta >= 0 ? '+' : ''}
                         {formatCurrency(simResult.simulated.cashDelta, currency, usdRate, true)}
                       </div>
@@ -763,16 +812,20 @@ export function ExecutiveIntelligenceCenter({
                     ]}
                   />
 
-                  <div className="space-y-1">
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="space-y-1.5">
+                    <div className="text-[10.5px] font-bold uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>
                       Dampak Lintas Domain
                     </div>
                     {simResult.domainImpacts.map((d: any, i: number) => (
                       <div key={i} className="flex items-start gap-1.5 text-[11px]">
-                        <SlidersHorizontal className="w-3 h-3 text-sky-600 dark:text-sky-400 mt-0.5 shrink-0" />
+                        <SlidersHorizontal
+                          className="w-3 h-3 mt-0.5 shrink-0"
+                          style={{ color: 'var(--brand-primary)' }}
+                          aria-hidden="true"
+                        />
                         <div>
-                          <span className="font-medium text-slate-800 dark:text-slate-200">{d.domain}:</span>{' '}
-                          <span className="text-slate-600 dark:text-slate-400">{d.impact}</span>
+                          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{d.domain}:</span>{' '}
+                          <span style={{ color: 'var(--text-secondary)' }}>{d.impact}</span>
                         </div>
                       </div>
                     ))}
@@ -789,14 +842,23 @@ export function ExecutiveIntelligenceCenter({
         <Panel title="Decision Register" subtitle="Keputusan strategis teraudit">
           <div className="space-y-2.5">
             {(data?.decisions || []).map((d: any) => (
-              <div key={d.id} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1">
+              <div
+                key={d.id}
+                className="p-3.5 rounded-xl border space-y-1.5"
+                style={{
+                  borderColor: 'var(--border-default)',
+                  backgroundColor: 'var(--surface-subtle)',
+                }}
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-sky-700 dark:text-sky-400">{d.decision_code} · {d.owner_role}</span>
+                  <span className="text-[11px] font-mono font-semibold" style={{ color: 'var(--brand-primary)' }}>
+                    {d.decision_code} · {d.owner_role}
+                  </span>
                   <StatusLabel status={d.status} />
                 </div>
-                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">{d.title}</div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-400">{d.chosen_option}</div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>{d.title}</div>
+                <div className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>{d.chosen_option}</div>
+                <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                   Target: {d.expected_outcome}
                 </div>
               </div>
@@ -807,34 +869,52 @@ export function ExecutiveIntelligenceCenter({
         <Panel title="Action Plan & Progres" subtitle="Eksekusi rencana & bukti implementasi">
           <div className="space-y-2.5">
             {(data?.actionPlans || []).map((a: any) => (
-              <div key={a.id} className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 space-y-2">
+              <div
+                key={a.id}
+                className="p-3.5 rounded-xl border space-y-2"
+                style={{
+                  borderColor: 'var(--border-default)',
+                  backgroundColor: 'var(--surface-subtle)',
+                }}
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
                     {a.action_code} · {a.owner_role} · Jatuh Tempo {a.due_date}
                   </span>
                   <StatusLabel status={a.status} />
                 </div>
-                <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{a.title}</div>
+                <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>{a.title}</div>
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 h-2 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="flex-1 h-2 rounded-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--border-default)' }}
+                  >
                     <div
-                      className="h-full bg-sky-600 dark:bg-sky-500 transition-all"
-                      style={{ width: `${a.progress_pct}%` }}
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${a.progress_pct}%`,
+                        background: 'linear-gradient(to right var(--in-oklab), var(--brand-primary), var(--fin-profit))',
+                      }}
                     />
                   </div>
-                  <span className="text-xs font-mono tabular-nums w-10 text-right">{a.progress_pct}%</span>
+                  <span className="text-xs font-mono font-semibold tabular-nums w-10 text-right" style={{ color: 'var(--text-primary)' }}>
+                    {a.progress_pct}%
+                  </span>
                   {a.progress_pct < 100 && (
                     <button
+                      type="button"
                       onClick={() => advanceAction(a)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+                      className="eios-btn eios-btn-secondary eios-focus !min-h-7 !px-2.5 !text-[11px]"
                     >
-                      <CheckSquare className="w-3 h-3" />
+                      <CheckSquare className="w-3 h-3" aria-hidden="true" />
                       Update +30%
                     </button>
                   )}
                 </div>
                 {a.evidence_note && (
-                  <div className="text-xs text-slate-500 dark:text-slate-400">Bukti: {a.evidence_note}</div>
+                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    Bukti: {a.evidence_note}
+                  </div>
                 )}
               </div>
             ))}
@@ -852,42 +932,71 @@ export function ExecutiveIntelligenceCenter({
         {selectedInsight && (
           <div className="space-y-4 text-sm">
             <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ringkasan Kondisi</div>
-              <p className="mt-1 text-slate-700 dark:text-slate-300">{selectedInsight.summary}</p>
+              <div className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+                Ringkasan Kondisi
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {selectedInsight.summary}
+              </p>
             </div>
             <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Hipotesis Akar Masalah (Root Cause)</div>
-              <p className="mt-1 text-slate-700 dark:text-slate-300">{selectedInsight.root_cause_hypothesis}</p>
+              <div className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+                Hipotesis Akar Masalah (Root Cause)
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {selectedInsight.root_cause_hypothesis}
+              </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3 rounded border border-slate-200 dark:border-slate-800">
-                <div className="text-xs text-slate-500">Dampak Operasional</div>
-                <div className="text-xs font-medium mt-1">{selectedInsight.operational_impact}</div>
+              <div
+                className="p-3 rounded-lg border"
+                style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
+              >
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Dampak Operasional</div>
+                <div className="text-xs font-semibold mt-1" style={{ color: 'var(--text-primary)' }}>
+                  {selectedInsight.operational_impact}
+                </div>
               </div>
-              <div className="p-3 rounded border border-slate-200 dark:border-slate-800">
-                <div className="text-xs text-slate-500">Dampak Risiko</div>
-                <div className="text-xs font-medium mt-1">{selectedInsight.risk_impact}</div>
+              <div
+                className="p-3 rounded-lg border"
+                style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
+              >
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Dampak Risiko</div>
+                <div className="text-xs font-semibold mt-1" style={{ color: 'var(--text-primary)' }}>
+                  {selectedInsight.risk_impact}
+                </div>
               </div>
             </div>
             <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rekomendasi Keputusan</div>
-              <p className="mt-1 p-3 rounded border border-sky-500/30 bg-sky-500/5 text-slate-800 dark:text-slate-200">
+              <div className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+                Rekomendasi Keputusan
+              </div>
+              <p
+                className="mt-1.5 p-3.5 rounded-lg border text-xs leading-relaxed"
+                style={{
+                  borderColor: 'color-mix(in oklab, var(--brand-primary) 32%, transparent)',
+                  backgroundColor: 'var(--brand-primary-soft)',
+                  color: 'var(--text-primary)',
+                }}
+              >
                 {selectedInsight.recommendation}
               </p>
             </div>
             <div className="pt-2 flex justify-end gap-2">
               <button
+                type="button"
                 onClick={() => setSelectedInsight(null)}
-                className="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700"
+                className="eios-btn eios-btn-secondary eios-focus"
               >
                 Tutup
               </button>
               {selectedInsight.status !== 'CONVERTED_TO_DECISION' && (
                 <button
+                  type="button"
                   onClick={() => convertInsightToDecision(selectedInsight)}
-                  className="px-4 py-2 text-xs font-medium rounded-lg bg-sky-700 hover:bg-sky-800 text-white"
+                  className="eios-btn eios-btn-primary eios-focus"
                 >
-                  Konversi ke Keputusan & Action Plan
+                  Konversi ke Keputusan &amp; Action Plan
                 </button>
               )}
             </div>

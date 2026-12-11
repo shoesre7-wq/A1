@@ -1,11 +1,11 @@
 /**
- * EIOS Institutional Financial & Business Design System — Single Source of Truth
+ * EIOS Institutional Financial & Business Design System — Single Source of Truth (v3.0)
  *
- * Three-tier token architecture:
- *   1. Primitive tokens (Obsidian Graphite / Ivory Paper neutrals, Executive Cobalt,
- *      Institutional Emerald, Bullion Gold, Fiscal Crimson, Steel Teal)
- *   2. Semantic theme tokens (Dark Obsidian Ledger & Light Private Banking Ivory)
- *   3. Density & Chart tokens (synchronized with CSS custom properties in src/styles/tokens.css)
+ * Three-tier Modern Web Platform token architecture:
+ *   1. Primitive tokens (Carbon Vault Dark / Swiss Alabaster Paper Light neutrals,
+ *      Institutional Sapphire, Forest Emerald, Antique Bullion Gold, Fiscal Crimson, Steel Teal)
+ *   2. Semantic theme tokens (native CSS `light-dark()` + `color-mix(in oklab, ...)` + forced-colors)
+ *   3. Reactive density, fluid typography & chart tokens synchronized with src/styles/tokens.css
  */
 
 export type UiDensity = 'compact' | 'comfortable' | 'spacious';
@@ -13,8 +13,8 @@ export type UiDensity = 'compact' | 'comfortable' | 'spacious';
 export const DESIGN_TOKENS = {
   meta: {
     name: 'EIOS Institutional Finance UI',
-    version: '2.0.0',
-    aesthetic: 'Executive Financial Terminal & Boardroom Ledger',
+    version: '3.0.0',
+    aesthetic: 'Carbon Vault & Swiss Alabaster Editorial Terminal',
   },
   typography: {
     display: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
@@ -26,71 +26,83 @@ export const DESIGN_TOKENS = {
       sm: '0.8125rem',      // 13px
       base: '0.875rem',     // 14px
       lg: '1.125rem',       // 18px
-      xl: '1.375rem',       // 22px
-      kpi: '1.375rem',      // 22px tabular
+      xl: 'clamp(1.25rem, 1.05rem + 0.65vw, 1.5625rem)',
+      kpi: 'clamp(1.0625rem, 0.96rem + 0.35vw, 1.3125rem)',
     },
   },
   palette: {
     brand: {
-      cobalt: '#1D6FE2',
-      cobaltBright: '#3B82F6',
-      cobaltDeep: '#1554B0',
-      gold: '#C8922A',
-      goldBright: '#E5B24C',
+      sapphire: '#1959C7',
+      sapphireBright: '#4C8DF6',
+      sapphireDeep: '#13459E',
+      gold: '#A67214',
+      goldBright: '#E2AE46',
     },
     financial: {
-      profit: '#10B981',     // Net Income, Surplus, Favorable Variance
-      profitDeep: '#059669',
-      loss: '#E11D48',       // Deficit, Risk Breach, Unfavorable Variance
-      lossBright: '#F43F5E',
-      warning: '#D97706',    // Tax Accrual, Threshold Warning, Pending SoD
-      warningBright: '#F59E0B',
-      asset: '#2563EB',      // Revenue, Asset Anchor, Capital Allocation
-      assetBright: '#38BDF8',
-      liability: '#0D9488',  // Debt Facility, Working Capital, Treasury
-      liabilityBright: '#14B8A6',
-      neutral: '#64748B',    // Baseline / Benchmark
+      profit: '#047857',     // Net Income, Surplus, Favorable Variance
+      profitBright: '#2DD4A0',
+      loss: '#BE123C',       // Deficit, Risk Breach, Unfavorable Variance
+      lossBright: '#FB7185',
+      warning: '#A16207',    // Tax Accrual, Threshold Warning, Pending SoD
+      warningBright: '#F6BE42',
+      asset: '#1959C7',      // Revenue, Asset Anchor, Capital Allocation
+      assetBright: '#60A5FA',
+      liability: '#0F766E',  // Debt Facility, Working Capital, Treasury
+      liabilityBright: '#2DD4BF',
+      neutral: '#5C6475',    // Baseline / Benchmark
     },
     dark: {
-      canvas: '#080C14',
-      sidebar: '#0C121D',
-      header: '#0D1420',
-      card: '#111826',
-      elevated: '#161F30',
-      subtle: '#0F1623',
-      borderHairline: 'rgba(148, 163, 184, 0.12)',
-      borderDefault: 'rgba(148, 163, 184, 0.18)',
-      borderStrong: 'rgba(148, 163, 184, 0.28)',
-      textPrimary: '#F1F5F9',
-      textSecondary: '#CBD5E1',
-      textMuted: '#8B9BB4',
+      name: 'Carbon Vault',
+      canvas: '#090C11',
+      sidebar: '#0D1118',
+      header: '#0D1118',
+      card: '#121821',
+      elevated: '#18202C',
+      subtle: '#0F141D',
+      borderHairline: 'rgba(203, 213, 225, 0.095)',
+      borderDefault: 'rgba(203, 213, 225, 0.155)',
+      borderStrong: 'rgba(203, 213, 225, 0.28)',
+      textPrimary: '#F2F5FA',
+      textSecondary: '#C9D3E3',
+      textMuted: '#8C99AF',
     },
     light: {
-      canvas: '#F4F5F7',
-      sidebar: '#FFFFFF',
-      header: '#FFFFFF',
+      name: 'Alabaster Paper',
+      canvas: '#F4F2EC',
+      sidebar: '#FAF9F5',
+      header: '#FAF9F5',
       card: '#FFFFFF',
-      elevated: '#FAFBFD',
-      subtle: '#F8FAFC',
-      borderHairline: 'rgba(15, 23, 42, 0.08)',
-      borderDefault: 'rgba(15, 23, 42, 0.12)',
-      borderStrong: 'rgba(15, 23, 42, 0.22)',
-      textPrimary: '#0F172A',
-      textSecondary: '#334155',
-      textMuted: '#64748B',
+      elevated: '#FDFCF9',
+      subtle: '#F6F4EE',
+      borderHairline: 'rgba(28, 25, 23, 0.075)',
+      borderDefault: 'rgba(28, 25, 23, 0.13)',
+      borderStrong: 'rgba(28, 25, 23, 0.24)',
+      textPrimary: '#13161F',
+      textSecondary: '#353C4C',
+      textMuted: '#5C6475',
     },
   },
   density: {
-    compact: { label: 'Compact (Terminal)', panelPad: '0.75rem', kpiPad: '0.625rem', rowPadY: '0.375rem', gap: '0.625rem' },
-    comfortable: { label: 'Comfortable (Executive)', panelPad: '1rem', kpiPad: '0.875rem', rowPadY: '0.5rem', gap: '0.875rem' },
-    spacious: { label: 'Spacious (Boardroom)', panelPad: '1.375rem', kpiPad: '1.125rem', rowPadY: '0.75rem', gap: '1.25rem' },
+    compact: { label: 'Compact (Terminal)', panelPad: '0.75rem', kpiPad: '0.6875rem', rowPadY: '0.375rem', gap: '0.625rem' },
+    comfortable: { label: 'Comfortable (Executive)', panelPad: '1.0625rem', kpiPad: '0.9375rem', rowPadY: '0.5625rem', gap: '0.875rem' },
+    spacious: { label: 'Spacious (Boardroom)', panelPad: '1.375rem', kpiPad: '1.1875rem', rowPadY: '0.75rem', gap: '1.25rem' },
   },
   radius: {
-    sm: '0.375rem',
-    md: '0.5rem',
-    lg: '0.75rem',
-    xl: '1rem',
+    sm: '0.4375rem',
+    md: '0.625rem',
+    lg: '0.875rem',
+    xl: '1.125rem',
   },
+  webPlatformCapabilities: [
+    'CSS light-dark() & color-scheme',
+    'Perceptual oklab color-mix()',
+    'Top-Layer @starting-style + allow-discrete',
+    'Anchor-Positioned Tab Indicator',
+    'CSS Scroll Shadows & Mask Fades',
+    'Container Queries (inline-size & style)',
+    'Same-Document View Transitions',
+    'Forced-Colors & WCAG Reduced-Motion',
+  ],
 } as const;
 
 /**
@@ -98,13 +110,13 @@ export const DESIGN_TOKENS = {
  * Shared across ECharts 6 and Recharts 3 components.
  */
 export const FINANCIAL_CHART_PALETTE = {
-  primary: '#2563EB',    // Executive Cobalt — Revenue / Primary Anchor
-  secondary: '#0D9488',  // Steel Teal — Benchmark / Comparative Series
-  positive: '#10B981',   // Institutional Emerald — Profit / Surplus / Favorable
-  warning: '#D97706',    // Bullion Gold — Tax / Margin % / Threshold
+  primary: '#2563EB',    // Institutional Sapphire — Revenue / Primary Anchor
+  secondary: '#0F766E',  // Steel Teal — Benchmark / Comparative Series
+  positive: '#10B981',   // Forest Emerald — Profit / Surplus / Favorable
+  warning: '#D97706',    // Bullion Amber — Tax / Margin % / Threshold
   negative: '#E11D48',   // Fiscal Crimson — Cost / Deficit / Risk
   accent: '#0284C7',     // Oceanic Blue — Liquidity / Treasury
-  gold: '#C8922A',       // Reserve Gold — CAPEX / Sovereign / Benchmark
+  gold: '#C9932B',       // Antique Bullion Gold — CAPEX / Sovereign / Benchmark
   neutral: '#64748B',    // Graphite Slate — Baseline
 } as const;
 
@@ -123,17 +135,17 @@ export function getInstitutionalChartTheme(isDark: boolean) {
     isDark,
     fontSans: DESIGN_TOKENS.typography.sans,
     fontMono: DESIGN_TOKENS.typography.mono,
-    text: isDark ? '#CBD5E1' : '#334155',
-    textStrong: isDark ? '#F1F5F9' : '#0F172A',
-    muted: isDark ? '#8B9BB4' : '#64748B',
-    gridLine: isDark ? 'rgba(148, 163, 184, 0.11)' : 'rgba(15, 23, 42, 0.07)',
-    axisLine: isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.16)',
-    zeroLine: isDark ? 'rgba(148, 163, 184, 0.34)' : 'rgba(15, 23, 42, 0.24)',
-    cursorFill: isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(37, 99, 235, 0.05)',
-    tooltipBg: isDark ? '#0F1623' : '#FFFFFF',
-    tooltipBorder: isDark ? 'rgba(148, 163, 184, 0.26)' : 'rgba(15, 23, 42, 0.14)',
-    tooltipText: isDark ? '#F1F5F9' : '#0F172A',
-    track: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
-    barTrack: isDark ? 'rgba(22, 31, 48, 0.55)' : 'rgba(241, 245, 249, 0.9)',
+    text: isDark ? '#C9D3E3' : '#353C4C',
+    textStrong: isDark ? '#F2F5FA' : '#13161F',
+    muted: isDark ? '#8C99AF' : '#5C6475',
+    gridLine: isDark ? 'rgba(203, 213, 225, 0.1)' : 'rgba(28, 25, 23, 0.07)',
+    axisLine: isDark ? 'rgba(203, 213, 225, 0.22)' : 'rgba(28, 25, 23, 0.16)',
+    zeroLine: isDark ? 'rgba(203, 213, 225, 0.34)' : 'rgba(28, 25, 23, 0.25)',
+    cursorFill: isDark ? 'rgba(76, 141, 246, 0.09)' : 'rgba(25, 89, 199, 0.05)',
+    tooltipBg: isDark ? '#121821' : '#FFFFFF',
+    tooltipBorder: isDark ? 'rgba(203, 213, 225, 0.24)' : 'rgba(28, 25, 23, 0.15)',
+    tooltipText: isDark ? '#F2F5FA' : '#13161F',
+    track: isDark ? 'rgba(203, 213, 225, 0.14)' : 'rgba(28, 25, 23, 0.08)',
+    barTrack: isDark ? 'rgba(24, 32, 44, 0.6)' : 'rgba(244, 242, 236, 0.92)',
   };
 }

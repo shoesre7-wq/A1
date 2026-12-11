@@ -333,12 +333,11 @@ export function AppSettingsCenter({
         }
       />
 
-      {/* Section Tabs */}
+      {/* Section Tabs (Anchor-Positioned Indicator + Scroll Fade) */}
       <div
         role="tablist"
         aria-label="Kategori Pengaturan Aplikasi"
-        className="inline-flex flex-wrap gap-1 p-1 rounded-lg border"
-        style={{ backgroundColor: 'var(--surface-card)', borderColor: 'var(--border-default)' }}
+        className="eios-tab-scroller inline-flex"
       >
         {[
           { id: 'security', label: 'Keamanan PIN & Preferensi', icon: ShieldCheck },
@@ -354,13 +353,9 @@ export function AppSettingsCenter({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(t.id as any)}
-              className="eios-focus inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors"
-              style={{
-                backgroundColor: active ? 'var(--brand-primary)' : 'transparent',
-                color: active ? '#FFFFFF' : 'var(--text-secondary)',
-              }}
+              className="eios-tab-item eios-focus"
             >
-              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t.label}</span>
             </button>
           );
@@ -404,8 +399,8 @@ export function AppSettingsCenter({
         />
         <KpiCard
           label="Design System & Mode"
-          value={darkMode ? 'Obsidian Dark' : 'Ivory Light'}
-          meta={`Density: ${DESIGN_TOKENS.density[density].label}`}
+          value={darkMode ? 'Carbon Vault' : 'Alabaster Paper'}
+          meta={`v3.0 · ${DESIGN_TOKENS.density[density].label}`}
         />
       </div>
 
@@ -468,7 +463,7 @@ export function AppSettingsCenter({
                     className="p-3.5 rounded-lg border space-y-3"
                     style={{
                       backgroundColor: 'var(--fin-warning-bg)',
-                      borderColor: 'color-mix(in srgb, var(--fin-warning) 35%, transparent)',
+                      borderColor: 'color-mix(in oklab, var(--fin-warning) 35%, transparent)',
                     }}
                   >
                     <div id={disableFormHeadingId} className="font-semibold" style={{ color: 'var(--fin-warning)' }}>
@@ -683,7 +678,7 @@ export function AppSettingsCenter({
                     className="rounded-md border px-3 py-2 text-[11px]"
                     style={{
                       backgroundColor: 'var(--fin-warning-bg)',
-                      borderColor: 'color-mix(in srgb, var(--fin-warning) 35%, transparent)',
+                      borderColor: 'color-mix(in oklab, var(--fin-warning) 35%, transparent)',
                       color: 'var(--fin-warning)',
                     }}
                   >
@@ -804,8 +799,7 @@ export function AppSettingsCenter({
                 <button
                   type="submit"
                   disabled={changeSubmitting}
-                  className="eios-focus w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-md text-white font-semibold disabled:opacity-50"
-                  style={{ backgroundColor: 'var(--brand-primary)' }}
+                  className="eios-btn eios-btn-primary eios-focus w-full !py-2.5"
                 >
                   <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                   {changeSubmitting ? 'Menyimpan PIN...' : 'Simpan PIN Baru'}
@@ -923,15 +917,10 @@ export function AppSettingsCenter({
                     <button
                       type="button"
                       onClick={onToggleDarkMode}
-                      className="eios-focus w-full inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 font-medium"
-                      style={{
-                        borderColor: 'var(--border-default)',
-                        backgroundColor: 'var(--surface-subtle)',
-                        color: 'var(--text-primary)',
-                      }}
+                      className="eios-btn eios-btn-secondary eios-focus w-full"
                     >
                       <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{darkMode ? 'Obsidian Dark' : 'Ivory Light'}</span>
+                      <span>{darkMode ? 'Carbon Vault' : 'Alabaster Paper'}</span>
                     </button>
                   </div>
                 </div>
@@ -939,8 +928,7 @@ export function AppSettingsCenter({
                 <button
                   type="submit"
                   disabled={generalSubmitting}
-                  className="eios-focus inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-white font-semibold disabled:opacity-50"
-                  style={{ backgroundColor: 'var(--brand-primary)' }}
+                  className="eios-btn eios-btn-primary eios-focus"
                 >
                   <Save className="w-3.5 h-3.5" aria-hidden="true" />
                   {generalSubmitting ? 'Menyimpan...' : 'Simpan Preferensi Aplikasi'}
@@ -992,8 +980,8 @@ export function AppSettingsCenter({
 
             <Panel
               className="lg:col-span-7"
-              title="Semantic Financial Color Tokens"
-              subtitle="Palet institusi finansial tanpa neon/ungu — seragam pada UI, ECharts, dan Recharts"
+              title="Semantic Financial Color Tokens (v3.0 · light-dark & oklab)"
+              subtitle="Palet Carbon Vault & Swiss Alabaster Paper — seragam pada UI, ECharts, dan Recharts"
             >
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 {[
@@ -1028,6 +1016,26 @@ export function AppSettingsCenter({
           </div>
 
           <Panel
+            title="Arsitektur Standar Web Modern (EIOS v3.0)"
+            subtitle="Kapabilitas CSS & Web Platform natif yang aktif di seluruh antarmuka beserta fallback lintas browser"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              {DESIGN_TOKENS.webPlatformCapabilities.map((cap) => (
+                <div
+                  key={cap}
+                  className="p-2.5 rounded-lg border flex items-center gap-2"
+                  style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--fin-profit)' }} aria-hidden="true" />
+                  <span className="font-medium text-[11px]" style={{ color: 'var(--text-primary)' }}>
+                    {cap}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel
             title="Tipografi Institusi & Tabular Financial Numerals"
             subtitle="Hierarki huruf Plus Jakarta Sans (Display), DM Sans (UI), dan JetBrains Mono (Angka Keuangan)"
           >
@@ -1038,16 +1046,16 @@ export function AppSettingsCenter({
                   Laporan Laba Rugi Konsolidasi
                 </div>
                 <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Tracking ketat (-0.018em) untuk judul eksekutif & heading bagian.
+                  Skala responsif clamp() dengan text-wrap: balance &amp; tracking -0.02em.
                 </p>
               </div>
               <div className="p-3.5 rounded-lg border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>
                 <div className="text-[10.5px] font-mono" style={{ color: 'var(--brand-primary)' }}>--font-sans · DM Sans</div>
                 <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                  Kontrol Double-Entry, PSAK 116 & Rekonsiliasi Fiskal
+                  Kontrol Double-Entry, PSAK 116 &amp; Rekonsiliasi Fiskal
                 </div>
                 <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Keterbacaan tinggi untuk label tabel, navigasi, dan analisis naratif.
+                  Keterbacaan tinggi dengan text-wrap: pretty dan batas lebar baris 70ch.
                 </p>
               </div>
               <div className="p-3.5 rounded-lg border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>

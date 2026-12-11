@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -44,6 +44,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiRequest, setAuthLockedListener } from './lib/api';
+import { runViewTransition } from './lib/topLayer';
 import { AuthStatusData, CenterId, GlobalContextData, PERSONA_ROLES, PersonaRole } from './types/eios';
 import { UiDensity } from './design/tokens';
 import { PinLoginScreen } from './components/auth/PinLoginScreen';
@@ -246,16 +247,26 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<GlobalContextData['searchResults']>([]);
 
+  const mainRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
+      root.dataset.theme = 'dark';
       localStorage.setItem('eios-theme', 'dark');
     } else {
       root.classList.remove('dark');
+      root.dataset.theme = 'light';
       localStorage.setItem('eios-theme', 'light');
     }
   }, [darkMode]);
+
+  const toggleDarkMode = useCallback(() => {
+    runViewTransition(() => {
+      setDarkMode((prev) => !prev);
+    });
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -409,6 +420,11 @@ export default function App() {
     []
   );
 
+  const activeNavMeta = useMemo(
+    () => flatCommandItems.find((item) => item.id === activeCenter),
+    [flatCommandItems, activeCenter]
+  );
+
   if (!authChecked) {
     return (
       <div className="eios-canvas min-h-screen flex items-center justify-center text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -422,7 +438,7 @@ export default function App() {
       <PinLoginScreen
         authStatus={authStatus}
         darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        onToggleDarkMode={toggleDarkMode}
         onUnlocked={async () => {
           await fetchAuthStatus();
         }}
@@ -440,17 +456,29 @@ export default function App() {
 
   function navigateTo(center: CenterId) {
     const resolved = resolveConsolidatedRoute(center);
-    setActiveCenter(resolved.primary);
-    if (resolved.subTab) {
-      setSubTabs((prev) => ({ ...prev, [resolved.primary]: resolved.subTab! }));
-    }
-    setMobileMenuOpen(false);
-    setSearchQuery('');
-    setSearchResults([]);
+    const changed = resolved.primary !== activeCenter;
+    runViewTransition(
+      () => {
+        setActiveCenter(resolved.primary);
+        if (resolved.subTab) {
+          setSubTabs((prev) => ({ ...prev, [resolved.primary]: resolved.subTab! }));
+        }
+        setMobileMenuOpen(false);
+        setSearchQuery('');
+        setSearchResults([]);
+      },
+      changed
+        ? () => {
+            mainRef.current?.focus({ preventScroll: true });
+          }
+        : undefined
+    );
   }
 
   function setModuleSubTab(moduleKey: string, tabId: string) {
-    setSubTabs((prev) => ({ ...prev, [moduleKey]: tabId }));
+    runViewTransition(() => {
+      setSubTabs((prev) => ({ ...prev, [moduleKey]: tabId }));
+    });
   }
 
   function cycleDensity() {
@@ -465,17 +493,32 @@ export default function App() {
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className="w-7 h-7 rounded-lg text-white flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--brand-primary)' }}
+            className="w-8 h-8 rounded-lg text-white flex items-center justify-center shrink-0"
+            style={{
+              background: 'linear-gradient(135deg var(--in-oklab), var(--brand-primary), var(--brand-primary-hover))',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
+            }}
           >
             <Layers className="w-4 h-4" aria-hidden="true" />
           </div>
           {!collapsed && (
             <div className="min-w-0">
-              <div className="text-xs font-bold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
-                {authStatus?.appTitle || 'EIOS Platform'}
+              <div className="flex items-center gap-1.5">
+                <span className="font-display text-xs font-bold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
+                  {authStatus?.appTitle || 'EIOS Platform'}
+                </span>
+                <span
+                  className="text-[9px] font-mono font-bold px-1 py-0.5 rounded border shrink-0"
+                  style={{
+                    borderColor: 'color-mix(in oklab, var(--brand-gold) 40%, transparent)',
+                    backgroundColor: 'var(--brand-gold-soft)',
+                    color: 'var(--brand-gold)',
+                  }}
+                >
+                  v3
+                </span>
               </div>
-              <div className="text-[10px] truncate" style={{ color: 'var(--text-muted)' }}>
+              <div className="text-[10.5px] truncate" style={{ color: 'var(--text-muted)' }}>
                 {holdingName}
               </div>
             </div>
@@ -485,7 +528,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSidebarCollapsed(true)}
-            className="hidden lg:inline-flex eios-focus p-1 rounded-md"
+            className="hidden lg:inline-flex eios-focus p-1.5 rounded-md transition-colors hover:opacity-80"
             style={{ color: 'var(--text-muted)' }}
             aria-label="Ciutkan sidebar"
             title="Ciutkan sidebar"
@@ -495,12 +538,12 @@ export default function App() {
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4" aria-label="Navigasi utama">
+      <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4 eios-scroll-shadows" aria-label="Navigasi utama">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed && (
               <div
-                className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.06em]"
+                className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-[0.07em]"
                 style={{ color: 'var(--text-muted)' }}
               >
                 {group.label}
@@ -517,22 +560,11 @@ export default function App() {
                     onClick={() => navigateTo(item.id)}
                     title={collapsed ? `${item.label} (${group.label})` : undefined}
                     aria-current={active ? 'page' : undefined}
-                    className={`eios-focus relative w-full flex items-center ${
+                    className={`eios-nav-item eios-focus ${
                       collapsed ? 'justify-center px-2 py-2' : 'gap-2.5 px-2.5 py-1.5'
-                    } rounded-md text-xs font-medium transition-colors whitespace-nowrap`}
-                    style={{
-                      backgroundColor: active ? 'var(--surface-selected)' : 'transparent',
-                      color: active ? 'var(--brand-primary)' : 'var(--text-secondary)',
-                    }}
+                    }`}
                   >
-                    {active && !collapsed && (
-                      <span
-                        className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r"
-                        style={{ backgroundColor: 'var(--brand-primary)' }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     {!collapsed && <span className="truncate">{item.label}</span>}
                   </button>
                 );
@@ -543,7 +575,7 @@ export default function App() {
       </nav>
 
       <div
-        className="px-2.5 py-2.5 border-t text-[10.5px]"
+        className="px-3 py-2.5 border-t text-[10.5px]"
         style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}
       >
         {collapsed ? (
@@ -564,7 +596,7 @@ export default function App() {
               SQLite WAL
             </span>
             <span
-              className="inline-flex items-center gap-1 font-medium shrink-0"
+              className="inline-flex items-center gap-1 font-semibold shrink-0"
               style={{ color: authStatus?.pinEnabled ? 'var(--fin-profit)' : 'var(--fin-warning)' }}
             >
               <ShieldCheck className="w-3 h-3" aria-hidden="true" />
@@ -580,7 +612,7 @@ export default function App() {
     <div className="eios-canvas min-h-screen flex">
       <aside
         className={`hidden lg:block shrink-0 border-r eios-sidebar sticky top-0 h-screen transition-[width] duration-200 ${
-          sidebarCollapsed ? 'w-14' : 'w-60'
+          sidebarCollapsed ? 'w-14' : 'w-56'
         }`}
       >
         {renderSidebar(sidebarCollapsed)}
@@ -602,24 +634,23 @@ export default function App() {
             </div>
             <div className="flex-1 min-h-0">{renderSidebar(false)}</div>
           </div>
-          <div className="flex-1 bg-slate-950/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
+          <div className="flex-1 bg-black/55 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
         </div>
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="eios-header sticky top-0 z-30 border-b backdrop-blur px-4 py-2 flex items-center justify-between gap-2.5">
+        <header className="eios-header sticky top-0 z-30 border-b px-3.5 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden eios-focus p-1.5 rounded-md border"
-              style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
+              className="lg:hidden eios-btn eios-btn-secondary eios-focus !px-2 shrink-0"
               aria-label="Buka navigasi"
             >
               <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            <div className="relative flex-1 max-w-xs sm:max-w-sm">
+            <div className="relative flex-1 min-w-[140px] max-w-[260px]">
               <Search
                 className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 style={{ color: 'var(--text-muted)' }}
@@ -629,21 +660,22 @@ export default function App() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari entitas, aset, budget, risiko..."
+                placeholder="Cari entitas, aset, risiko..."
                 aria-label="Pencarian cepat ontologi"
-                className="eios-field w-full pl-8 pr-2.5 py-1.5 text-xs rounded-md border"
+                className="eios-field w-full min-h-8 pl-8 pr-2.5 py-1 text-xs rounded-lg border"
                 style={{
                   borderColor: 'var(--border-default)',
-                  backgroundColor: 'var(--surface-subtle)',
+                  backgroundColor: 'var(--surface-card)',
                   color: 'var(--text-primary)',
                 }}
               />
               {searchResults.length > 0 && (
                 <div
-                  className="absolute left-0 right-0 mt-1.5 rounded-lg border shadow-xl z-40 divide-y max-h-72 overflow-y-auto"
+                  className="absolute left-0 right-0 mt-1.5 rounded-xl border shadow-xl z-40 divide-y max-h-72 overflow-y-auto eios-scroll-shadows"
                   style={{
                     backgroundColor: 'var(--surface-elevated)',
                     borderColor: 'var(--border-strong)',
+                    boxShadow: 'var(--shadow-elevated)',
                   }}
                 >
                   {searchResults.map((res) => (
@@ -674,16 +706,12 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="hidden md:inline-flex eios-focus items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-medium whitespace-nowrap"
-              style={{
-                borderColor: 'var(--border-default)',
-                backgroundColor: 'var(--surface-subtle)',
-                color: 'var(--text-muted)',
-              }}
+              className="hidden md:inline-flex eios-btn eios-btn-secondary eios-focus shrink-0 !px-2 !text-[11px] !font-medium"
+              style={{ color: 'var(--text-muted)' }}
               title="Buka Command Palette (Ctrl+K)"
             >
-              <Command className="w-3 h-3" aria-hidden="true" />
-              <span>Navigasi</span>
+              <Command className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden 2xl:inline">Navigasi</span>
               <kbd
                 className="font-mono text-[10px] px-1 rounded border"
                 style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
@@ -695,20 +723,20 @@ export default function App() {
 
           <div className="flex items-center gap-1.5 shrink-0">
             <div
-              className="hidden xl:flex items-center gap-1.5 border rounded-md px-2 py-1"
-              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
+              className="hidden xl:flex items-center gap-1.5 border rounded-lg px-2 min-h-8"
+              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-card)' }}
             >
-              <Building2 className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
+              <Building2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-gold)' }} aria-hidden="true" />
               <select
                 value={entityId}
                 onChange={(e) => setEntityId(e.target.value)}
                 aria-label="Pilih Entitas Hukum"
-                className="bg-transparent text-xs font-medium focus:outline-none max-w-[155px]"
+                className="bg-transparent text-xs font-medium focus:outline-none max-w-[132px]"
                 style={{ color: 'var(--text-primary)' }}
               >
-                <option value="ALL" className="dark:bg-[#111826]">Semua Entitas</option>
+                <option value="ALL">Semua Entitas</option>
                 {contextData.entities.map((ent) => (
-                  <option key={ent.id} value={ent.id} className="dark:bg-[#111826]">
+                  <option key={ent.id} value={ent.id}>
                     {ent.name}
                   </option>
                 ))}
@@ -716,7 +744,7 @@ export default function App() {
             </div>
 
             <div
-              className="inline-flex rounded-md border p-0.5"
+              className="inline-flex rounded-lg border p-0.5 min-h-8 items-center"
               role="group"
               aria-label="Mata uang tampilan"
               style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
@@ -727,7 +755,7 @@ export default function App() {
                   type="button"
                   onClick={() => setCurrency(cur)}
                   aria-pressed={currency === cur}
-                  className="eios-focus px-2 py-0.5 rounded text-[11px] font-mono font-semibold transition-colors"
+                  className="eios-focus px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold transition-colors"
                   style={{
                     backgroundColor: currency === cur ? 'var(--brand-primary)' : 'transparent',
                     color: currency === cur ? '#FFFFFF' : 'var(--text-muted)',
@@ -742,15 +770,15 @@ export default function App() {
               value={role}
               onChange={(e) => setRole(e.target.value as PersonaRole)}
               aria-label="Konteks Peran Aktif"
-              className="eios-field rounded-md border px-2 py-1 text-xs font-medium max-w-[115px]"
+              className="eios-field rounded-lg border px-2 min-h-8 text-xs font-semibold max-w-[96px]"
               style={{
                 borderColor: 'var(--border-default)',
-                backgroundColor: 'var(--surface-subtle)',
+                backgroundColor: 'var(--surface-card)',
                 color: 'var(--text-primary)',
               }}
             >
               {PERSONA_ROLES.map((r) => (
-                <option key={r} value={r} className="dark:bg-[#111826]">
+                <option key={r} value={r}>
                   {r}
                 </option>
               ))}
@@ -759,12 +787,7 @@ export default function App() {
             <button
               type="button"
               onClick={cycleDensity}
-              className="hidden 2xl:inline-flex eios-focus items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap"
-              style={{
-                borderColor: 'var(--border-default)',
-                backgroundColor: 'var(--surface-subtle)',
-                color: 'var(--text-secondary)',
-              }}
+              className="hidden 2xl:inline-flex eios-btn eios-btn-secondary eios-focus !px-2"
               title="Ubah kerapatan tampilan (Compact / Normal / Spacious)"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
@@ -773,49 +796,43 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setDarkMode(!darkMode)}
-              className="eios-focus inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap"
-              style={{
-                borderColor: 'var(--border-default)',
-                backgroundColor: 'var(--surface-subtle)',
-                color: 'var(--text-secondary)',
-              }}
-              aria-label={darkMode ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+              onClick={toggleDarkMode}
+              className="eios-btn eios-btn-secondary eios-focus !px-2.5"
+              aria-label={darkMode ? 'Aktifkan Alabaster Light Mode' : 'Aktifkan Carbon Vault Dark Mode'}
             >
               {darkMode ? (
                 <Sun className="w-3.5 h-3.5" style={{ color: 'var(--brand-gold)' }} aria-hidden="true" />
               ) : (
                 <Moon className="w-3.5 h-3.5" aria-hidden="true" />
               )}
-              <span className="hidden sm:inline">{darkMode ? 'Ivory' : 'Obsidian'}</span>
+              <span className="hidden sm:inline">{darkMode ? 'Alabaster' : 'Carbon'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigateTo('settings')}
-              className="eios-focus inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors"
-              style={{
-                borderColor: activeCenter === 'settings' ? 'var(--brand-primary)' : 'var(--border-default)',
-                backgroundColor: activeCenter === 'settings' ? 'var(--surface-selected)' : 'var(--surface-subtle)',
-                color: activeCenter === 'settings' ? 'var(--brand-primary)' : 'var(--text-secondary)',
-              }}
+              className="eios-btn eios-btn-secondary eios-focus !px-2"
+              style={
+                activeCenter === 'settings'
+                  ? {
+                      borderColor: 'var(--brand-primary)',
+                      backgroundColor: 'var(--surface-selected)',
+                      color: 'var(--brand-primary)',
+                    }
+                  : undefined
+              }
               aria-label="Pengaturan Aplikasi, PIN & Design Tokens"
               title="Pengaturan Aplikasi, PIN & Design Tokens"
             >
               <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Pengaturan</span>
+              <span className="hidden 2xl:inline">Pengaturan</span>
             </button>
 
             {authStatus?.pinEnabled && (
               <button
                 type="button"
                 onClick={handleLockApp}
-                className="eios-focus inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors"
-                style={{
-                  borderColor: 'var(--border-default)',
-                  backgroundColor: 'var(--surface-subtle)',
-                  color: 'var(--text-secondary)',
-                }}
+                className="eios-btn eios-btn-secondary eios-focus !px-2.5"
                 aria-label="Kunci Aplikasi (PIN)"
                 title="Kunci Aplikasi (PIN)"
               >
@@ -834,15 +851,24 @@ export default function App() {
             color: 'var(--text-muted)',
           }}
         >
-          <div className="flex flex-wrap items-center gap-3 font-mono">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono">
+            {activeNavMeta && (
+              <>
+                <span className="hidden lg:inline-flex items-center gap-1.5 font-sans font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--brand-gold)' }} aria-hidden="true" />
+                  {activeNavMeta.label}
+                </span>
+                <span aria-hidden="true" className="hidden lg:inline opacity-40">|</span>
+              </>
+            )}
             <span>
               PERIODE <strong style={{ color: 'var(--text-primary)' }}>{activePeriod}</strong>
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="opacity-40">·</span>
             <span>
               USD/IDR <strong style={{ color: 'var(--brand-gold)' }}>Rp {usdRate.toLocaleString('id-ID')}</strong>
             </span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
             <span className="hidden sm:inline">
               ENTITAS <strong style={{ color: 'var(--text-primary)' }}>{contextData.entities.length}</strong>
             </span>
@@ -853,7 +879,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigateTo('settings')}
-                className="inline-flex items-center gap-1 font-semibold underline hover:opacity-80"
+                className="eios-focus inline-flex items-center gap-1 font-semibold underline hover:opacity-80 rounded"
                 style={{ color: 'var(--brand-primary)' }}
               >
                 <KeyRound className="w-3 h-3" aria-hidden="true" />
@@ -868,10 +894,10 @@ export default function App() {
 
         {(contextData.syntheticRecordCount || 0) > 0 && (
           <div
-            className="border-b px-4 py-1 flex items-center justify-between gap-2 text-[11px]"
+            className="border-b px-4 py-1.5 flex items-center justify-between gap-2 text-[11px]"
             style={{
               backgroundColor: 'var(--fin-warning-bg)',
-              borderColor: 'color-mix(in srgb, var(--fin-warning) 30%, transparent)',
+              borderColor: 'color-mix(in oklab, var(--fin-warning) 30%, transparent)',
               color: 'var(--fin-warning)',
             }}
           >
@@ -886,14 +912,18 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('synthetic-data')}
-              className="text-[11px] font-semibold underline hover:opacity-80 whitespace-nowrap shrink-0"
+              className="eios-focus text-[11px] font-semibold underline hover:opacity-80 whitespace-nowrap shrink-0 rounded"
             >
               Kelola / Reset
             </button>
           </div>
         )}
 
-        <main className="flex-1 p-3.5 sm:p-5 max-w-[1640px] w-full mx-auto">
+        <main
+          ref={mainRef}
+          tabIndex={-1}
+          className="eios-stage flex-1 p-4 sm:p-5 max-w-[1660px] w-full mx-auto focus:outline-none"
+        >
           {/* PILAR 1: EXECUTIVE & INTELLIGENCE HUB (Consolidated) */}
           {activeCenter === 'executive' && (
             <UnifiedModuleHub
@@ -1269,7 +1299,7 @@ export default function App() {
             <AppSettingsCenter
               role={role}
               darkMode={darkMode}
-              onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+              onToggleDarkMode={toggleDarkMode}
               density={density}
               onChangeDensity={setDensity}
               onLockNow={handleLockApp}
@@ -1289,7 +1319,7 @@ export default function App() {
         navItems={flatCommandItems}
         onNavigate={navigateTo}
         darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        onToggleDarkMode={toggleDarkMode}
         currency={currency}
         onChangeCurrency={setCurrency}
         density={density}

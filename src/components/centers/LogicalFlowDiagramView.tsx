@@ -334,7 +334,7 @@ const UNIFIED_MODULES: UnifiedModuleInfo[] = [
     title: 'Pengaturan, PIN & Tokens',
     headline: 'Kendali penuh atas keamanan akses, tampilan visual, dan runtime aplikasi desktop Anda.',
     persuasivePitch:
-      'Atur kunci PIN login (enkripsi scrypt), batas percobaan gagal, dan auto-lock otomatis. Anda juga dapat mengganti nama instansi, memilih tema Obsidian/Ivory, mengatur kerapatan layar, hingga mematikan server `.exe` secara aman.',
+      'Atur kunci PIN login (enkripsi scrypt), batas percobaan gagal, dan auto-lock otomatis. Anda juga dapat mengganti nama instansi, memilih tema Carbon Vault/Alabaster Paper, mengatur kerapatan layar, hingga mematikan server `.exe` secara aman.',
     target: 'settings',
     subModules: [
       { name: 'Keamanan PIN & Preferensi', target: 'settings', story: 'Aktif/nonaktifkan kunci PIN, ubah PIN 4–8 digit, atur idle timeout, dan identitas layar login.' },
