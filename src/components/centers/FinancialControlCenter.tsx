@@ -4,6 +4,11 @@ import { apiRequest } from '../../lib/api';
 import { formatCurrency, LegalEntity, PersonaRole } from '../../types/eios';
 import { FeedbackBanner, KpiCard, LoadingState, PageHeader, Panel, StatusLabel } from '../ui/SharedPrimitives';
 import { RECHARTS_PALETTE, RechartsBarComparisonChart } from '../ui/EnterpriseRecharts';
+import {
+  CapitalStructureDonutChart,
+  ENTERPRISE_PALETTE,
+  FinancialSankeyFlowChart,
+} from '../charts';
 
 interface Props {
   entityId: string;
@@ -195,7 +200,12 @@ export function FinancialControlCenter({ entityId, entities, role, currency, usd
       )}
 
       {/* Sub-navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 w-fit">
+      <div
+        role="tablist"
+        aria-label="Navigasi Financial Control Center"
+        className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border"
+        style={{ backgroundColor: 'var(--surface-card)', borderColor: 'var(--border-default)' }}
+      >
         {[
           { id: 'statements', label: 'Neraca Saldo & Laporan' },
           { id: 'journals', label: 'Jurnal Umum (GL)' },
@@ -204,12 +214,15 @@ export function FinancialControlCenter({ entityId, entities, role, currency, usd
         ].map((t) => (
           <button
             key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
             onClick={() => setTab(t.id as any)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              tab === t.id
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className="eios-focus px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap"
+            style={{
+              backgroundColor: tab === t.id ? 'var(--brand-primary)' : 'transparent',
+              color: tab === t.id ? '#FFFFFF' : 'var(--text-secondary)',
+            }}
           >
             {t.label}
           </button>
@@ -218,28 +231,31 @@ export function FinancialControlCenter({ entityId, entities, role, currency, usd
 
       {tab === 'statements' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-          <Panel className="xl:col-span-8" title="Trial Balance (Neraca Saldo)" subtitle="Akumulasi jurnal berstatus POSTED">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+          <Panel className="xl:col-span-8" title="Trial Balance (Neraca Saldo)" subtitle="Akumulasi jurnal berstatus POSTED · sticky header ledger">
+            <div tabIndex={0} role="region" aria-label="Neraca Saldo General Ledger" className="eios-table-region">
+              <table className="eios-table">
+                <caption className="visually-hidden">Neraca Saldo Akun General Ledger</caption>
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-[11px]">
-                    <th className="py-1.5 px-2 text-left font-medium">Kode</th>
-                    <th className="py-1.5 px-2 text-left font-medium">Akun</th>
-                    <th className="py-1.5 px-2 text-left font-medium">Tipe</th>
-                    <th className="py-1.5 px-2 text-right font-medium">Debit</th>
-                    <th className="py-1.5 px-2 text-right font-medium">Kredit</th>
-                    <th className="py-1.5 px-2 text-right font-medium">Saldo</th>
+                  <tr>
+                    <th scope="col" className="text-left">Kode</th>
+                    <th scope="col" className="text-left">Akun</th>
+                    <th scope="col" className="text-left">Tipe</th>
+                    <th scope="col" className="text-right">Debit</th>
+                    <th scope="col" className="text-right">Kredit</th>
+                    <th scope="col" className="text-right">Saldo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                <tbody>
                   {accounts.map((a: any) => (
-                    <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                      <td className="py-1.5 px-2 font-mono">{a.account_code}</td>
-                      <td className="py-1.5 px-2 font-medium text-slate-900 dark:text-slate-100">{a.account_name}</td>
-                      <td className="py-1.5 px-2 text-[11px] text-slate-500">{a.account_type}</td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums">{formatCurrency(a.total_debit, currency, usdRate, true)}</td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums">{formatCurrency(a.total_credit, currency, usdRate, true)}</td>
-                      <td className="py-1.5 px-2 text-right font-mono tabular-nums font-semibold">{formatCurrency(a.net_balance, currency, usdRate, true)}</td>
+                    <tr key={a.id}>
+                      <td className="font-mono font-semibold" style={{ color: 'var(--brand-primary)' }}>{a.account_code}</td>
+                      <td className="font-medium" style={{ color: 'var(--text-primary)' }}>{a.account_name}</td>
+                      <td className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>{a.account_type}</td>
+                      <td className="text-right font-mono tabular-nums">{formatCurrency(a.total_debit, currency, usdRate, true)}</td>
+                      <td className="text-right font-mono tabular-nums">{formatCurrency(a.total_credit, currency, usdRate, true)}</td>
+                      <td className="text-right font-mono tabular-nums font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {formatCurrency(a.net_balance, currency, usdRate, true)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -248,44 +264,47 @@ export function FinancialControlCenter({ entityId, entities, role, currency, usd
           </Panel>
 
           <Panel className="xl:col-span-4" title="Ringkasan Laba Rugi & Neraca" subtitle="Integrasi deterministik dari Trial Balance">
-            <div className="space-y-3 text-xs">
-              <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-600 dark:text-slate-400">Pendapatan Usaha</span>
-                <span className="font-mono font-semibold">{formatCurrency(s.revenue || 0, currency, usdRate, true)}</span>
+            <div className="space-y-2.5 text-xs">
+              <div className="flex justify-between py-1.5 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Pendapatan Usaha</span>
+                <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{formatCurrency(s.revenue || 0, currency, usdRate, true)}</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-600 dark:text-slate-400">Beban Pokok Penjualan (COGS)</span>
-                <span className="font-mono text-rose-600 dark:text-rose-400">({formatCurrency(s.cogs || 0, currency, usdRate, true)})</span>
+              <div className="flex justify-between py-1.5 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Beban Pokok Penjualan (COGS)</span>
+                <span className="font-mono" style={{ color: 'var(--fin-loss)' }}>({formatCurrency(s.cogs || 0, currency, usdRate, true)})</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-200 dark:border-slate-700 font-semibold">
+              <div className="flex justify-between py-1.5 border-b font-semibold" style={{ borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}>
                 <span>Laba Kotor (Gross Profit)</span>
                 <span className="font-mono">{formatCurrency(s.grossProfit || 0, currency, usdRate, true)}</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-600 dark:text-slate-400">Beban Operasional & Penyusutan</span>
-                <span className="font-mono text-rose-600 dark:text-rose-400">({formatCurrency(s.operatingExpenses || 0, currency, usdRate, true)})</span>
+              <div className="flex justify-between py-1.5 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Beban Operasional & Penyusutan</span>
+                <span className="font-mono" style={{ color: 'var(--fin-loss)' }}>({formatCurrency(s.operatingExpenses || 0, currency, usdRate, true)})</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-600 dark:text-slate-400">Beban Pajak Penghasilan</span>
-                <span className="font-mono text-rose-600 dark:text-rose-400">({formatCurrency(s.taxExpense || 0, currency, usdRate, true)})</span>
+              <div className="flex justify-between py-1.5 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>Beban Pajak Penghasilan</span>
+                <span className="font-mono" style={{ color: 'var(--fin-warning)' }}>({formatCurrency(s.taxExpense || 0, currency, usdRate, true)})</span>
               </div>
-              <div className="flex justify-between py-2 rounded bg-sky-500/10 px-3 font-semibold text-sky-800 dark:text-sky-300">
+              <div
+                className="flex justify-between py-2.5 rounded-md px-3 font-bold"
+                style={{ backgroundColor: 'var(--fin-profit-bg)', color: 'var(--fin-profit)' }}
+              >
                 <span>Laba Bersih (Net Profit)</span>
                 <span className="font-mono">{formatCurrency(s.netProfit || 0, currency, usdRate, true)}</span>
               </div>
 
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="pt-3 border-t space-y-2" style={{ borderColor: 'var(--border-default)' }}>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Total Aset</span>
-                  <span className="font-mono font-semibold">{formatCurrency(s.totalAssets || 0, currency, usdRate, true)}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Total Aset</span>
+                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{formatCurrency(s.totalAssets || 0, currency, usdRate, true)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Total Liabilitas</span>
-                  <span className="font-mono">{formatCurrency(s.totalLiabilities || 0, currency, usdRate, true)}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Total Liabilitas</span>
+                  <span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{formatCurrency(s.totalLiabilities || 0, currency, usdRate, true)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Ekuitas + Laba Berjalan</span>
-                  <span className="font-mono">{formatCurrency((s.equity || 0) + (s.netProfit || 0), currency, usdRate, true)}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Ekuitas + Laba Berjalan</span>
+                  <span className="font-mono" style={{ color: 'var(--text-secondary)' }}>{formatCurrency((s.equity || 0) + (s.netProfit || 0), currency, usdRate, true)}</span>
                 </div>
               </div>
             </div>
@@ -293,12 +312,43 @@ export function FinancialControlCenter({ entityId, entities, role, currency, usd
 
           {(s.revenue || s.cogs || s.operatingExpenses || s.totalAssets || s.totalLiabilities) !== 0 && (
             <>
+              <Panel className="xl:col-span-7" title="Sankey P&L Flow — Aliran Pendapatan ke Laba Bersih" subtitle="Visualisasi proporsional distribusi pendapatan terhadap HPP, OpEx, Pajak & Net Income">
+                <FinancialSankeyFlowChart
+                  revenue={s.revenue || 0}
+                  cogs={s.cogs || 0}
+                  grossProfit={s.grossProfit || 0}
+                  operatingExpenses={s.operatingExpenses || 0}
+                  taxExpense={s.taxExpense || 0}
+                  netProfit={s.netProfit || 0}
+                  currency={currency}
+                  usdRate={usdRate}
+                  height={250}
+                />
+              </Panel>
+
+              <Panel className="xl:col-span-5" title="Struktur Modal & Alokasi Neraca" subtitle="Proporsi Aset Lancar, Aset Tetap, Liabilitas & Ekuitas">
+                <CapitalStructureDonutChart
+                  centerLabel="Total Aset"
+                  centerValue={formatCurrency(s.totalAssets || 0, currency, usdRate, true)}
+                  currency={currency}
+                  usdRate={usdRate}
+                  height={250}
+                  items={[
+                    { name: 'Aset Lancar', value: Math.max(0, s.currentAssets || 0), color: ENTERPRISE_PALETTE.primary },
+                    { name: 'Aset Tidak Lancar', value: Math.max(0, s.nonCurrentAssets || 0), color: ENTERPRISE_PALETTE.accent },
+                    { name: 'Liabilitas Lancar', value: Math.max(0, s.currentLiabilities || 0), color: ENTERPRISE_PALETTE.warning },
+                    { name: 'Liabilitas Jk. Panjang', value: Math.max(0, s.nonCurrentLiabilities || 0), color: ENTERPRISE_PALETTE.secondary },
+                    { name: 'Ekuitas + Laba', value: Math.max(0, (s.equity || 0) + (s.netProfit || 0)), color: ENTERPRISE_PALETTE.positive },
+                  ]}
+                />
+              </Panel>
+
               <Panel className="xl:col-span-6" title="Struktur Profitabilitas (Laba Rugi)" subtitle="Perbandingan Pendapatan, HPP, Beban Operasional & Laba Bersih">
                 <RechartsBarComparisonChart
                   height={220}
                   showZeroLine
                   valueFormatter={(v) => formatCurrency(v, currency, usdRate, true)}
-                  bars={[{ key: 'amount', name: 'Nilai IDR', color: RECHARTS_PALETTE.sky }]}
+                  bars={[{ key: 'amount', name: 'Nilai', color: RECHARTS_PALETTE.sky }]}
                   perPointColors={[
                     RECHARTS_PALETTE.sky,
                     RECHARTS_PALETTE.rose,

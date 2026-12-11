@@ -12,3 +12,11 @@ export {
   type StandardChartProps,
   type WaterfallStepDatum,
 } from './theme';
+export {
+  FinancialSankeyFlowChart,
+  FinancialHealthRadarChart,
+  CapitalStructureDonutChart,
+  InteractiveBusinessFlowDiagram,
+  type BusinessFlowNode,
+} from './ExpertFinancialCharts';
+

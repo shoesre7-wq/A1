@@ -1,27 +1,195 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  :root {
-    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-    --font-sans: "DM Sans", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  }
-
   html {
     font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.018em;
   }
 
   code, pre, .font-mono, .tabular-nums {
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums lining-nums;
   }
 }
 
-/* Custom thin scrollbars for dense enterprise data tables */
+/* ==========================================================================
+   Executive Financial Component Surfaces (Token-Driven)
+   ========================================================================== */
+.eios-canvas {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+}
+
+.eios-sidebar {
+  background-color: var(--surface-sidebar);
+  border-color: var(--border-default);
+}
+
+.eios-header {
+  background-color: var(--surface-header);
+  border-color: var(--border-default);
+}
+
+.eios-panel {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.eios-panel-head {
+  padding: var(--space-panel-head-y) var(--space-panel-x);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.eios-panel-body {
+  padding: var(--space-panel-y) var(--space-panel-x);
+}
+
+.eios-kpi-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-kpi-y) var(--space-kpi-x);
+  box-shadow: var(--shadow-card);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.eios-kpi-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-kpi-hover);
+  transform: translateY(-1px);
+}
+
+/* Responsive Financial Ledger Table (Sticky Header + Accessible Scroll Region) */
+.eios-table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72vh);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.eios-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.75rem;
+}
+
+.eios-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: var(--surface-table-head);
+}
+
+.eios-table thead th {
+  padding: var(--space-cell-y) var(--space-cell-x);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
+.eios-table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.eios-table tbody tr:nth-child(even) {
+  background-color: var(--surface-zebra);
+}
+
+.eios-table tbody tr:hover {
+  background-color: var(--surface-hover);
+}
+
+.eios-table tbody td {
+  padding: var(--space-cell-y) var(--space-cell-x);
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+.eios-table tbody td.font-mono,
+.eios-table tbody td.text-right {
+  white-space: nowrap;
+}
+
+.eios-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Native <dialog> Modals & Drawers (Modern Web Guidance Top-Layer Pattern) */
+dialog.eios-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  max-width: 100vw;
+  max-height: 100vh;
+}
+
+dialog.eios-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.eios-dialog::backdrop {
+  background: rgba(6, 10, 18, 0.64);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.eios-drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(44rem, 96vw);
+  background-color: var(--surface-card);
+  border-left: 1px solid var(--border-default);
+  box-shadow: var(--shadow-elevated);
+}
+
+dialog.eios-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.eios-command-dialog {
+  margin: min(12vh, 5.5rem) auto auto auto;
+  width: min(38rem, 94vw);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+}
+
+dialog.eios-command-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Custom thin scrollbars for dense financial terminals */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -32,12 +200,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+  background: rgba(148, 163, 184, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -64,13 +232,12 @@
 /* Post-interaction form validation feedback via native :user-invalid */
 input.eios-field:user-invalid,
 select.eios-field:user-invalid {
-  border-color: rgb(225 29 72);
+  border-color: var(--fin-loss);
 }
 
 input.eios-field:focus-visible,
 select.eios-field:focus-visible,
 button.eios-focus:focus-visible {
-  outline: 2px solid rgb(14 165 233);
+  outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
-

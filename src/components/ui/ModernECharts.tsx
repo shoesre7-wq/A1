@@ -1,26 +1,28 @@
 import React, { useMemo } from 'react';
 import * as echarts from 'echarts';
 import { EChartCanvas, useIsDarkMode } from './EChartCanvas';
+import { FINANCIAL_CHART_PALETTE, getInstitutionalChartTheme } from '../../design/tokens';
 
 const PALETTE = {
-  sky: '#0ea5e9',
-  indigo: '#6366f1',
-  emerald: '#10b981',
-  amber: '#f59e0b',
-  rose: '#f43f5e',
-  violet: '#8b5cf6',
-  cyan: '#06b6d4',
+  sky: FINANCIAL_CHART_PALETTE.primary,
+  indigo: FINANCIAL_CHART_PALETTE.secondary,
+  emerald: FINANCIAL_CHART_PALETTE.positive,
+  amber: FINANCIAL_CHART_PALETTE.warning,
+  rose: FINANCIAL_CHART_PALETTE.negative,
+  violet: FINANCIAL_CHART_PALETTE.gold,
+  cyan: FINANCIAL_CHART_PALETTE.accent,
 };
 
 function makeThemeTokens(isDark: boolean) {
+  const t = getInstitutionalChartTheme(isDark);
   return {
-    text: isDark ? '#cbd5e1' : '#334155',
-    muted: isDark ? '#94a3b8' : '#64748b',
-    gridLine: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
-    tooltipBg: isDark ? '#0f172a' : '#ffffff',
-    tooltipBorder: isDark ? '#334155' : '#e2e8f0',
-    tooltipText: isDark ? '#f8fafc' : '#0f172a',
-    track: isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)',
+    text: t.text,
+    muted: t.muted,
+    gridLine: t.gridLine,
+    tooltipBg: t.tooltipBg,
+    tooltipBorder: t.tooltipBorder,
+    tooltipText: t.tooltipText,
+    track: t.track,
   };
 }
 

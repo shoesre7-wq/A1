@@ -16,26 +16,28 @@ import {
   YAxis,
 } from 'recharts';
 import { useIsDarkMode } from './EChartCanvas';
+import { FINANCIAL_CHART_PALETTE, getInstitutionalChartTheme } from '../../design/tokens';
 
 export const RECHARTS_PALETTE = {
-  sky: '#0ea5e9',
-  indigo: '#6366f1',
-  emerald: '#10b981',
-  amber: '#f59e0b',
-  rose: '#f43f5e',
-  violet: '#8b5cf6',
-  cyan: '#06b6d4',
+  sky: FINANCIAL_CHART_PALETTE.primary,
+  indigo: FINANCIAL_CHART_PALETTE.secondary,
+  emerald: FINANCIAL_CHART_PALETTE.positive,
+  amber: FINANCIAL_CHART_PALETTE.warning,
+  rose: FINANCIAL_CHART_PALETTE.negative,
+  violet: FINANCIAL_CHART_PALETTE.gold,
+  cyan: FINANCIAL_CHART_PALETTE.accent,
 };
 
 function useChartTheme() {
   const isDark = useIsDarkMode();
+  const t = getInstitutionalChartTheme(isDark);
   return {
     isDark,
-    axisText: isDark ? '#94a3b8' : '#64748b',
-    labelText: isDark ? '#cbd5e1' : '#334155',
-    gridLine: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
-    cursorFill: isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.04)',
-    zeroLine: isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(15, 23, 42, 0.25)',
+    axisText: t.muted,
+    labelText: t.text,
+    gridLine: t.gridLine,
+    cursorFill: t.cursorFill,
+    zeroLine: t.zeroLine,
   };
 }
 

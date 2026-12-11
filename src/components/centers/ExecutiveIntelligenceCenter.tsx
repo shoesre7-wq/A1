@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { SlidersHorizontal, ArrowRight, CheckSquare, FilePlus2, GitBranch, Sparkles, Play, Workflow } from 'lucide-react';
+import { SlidersHorizontal, ArrowRight, CheckSquare, Database, FilePlus2, GitBranch, Sparkles, Play, Workflow } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import { CenterId, formatCurrency, PersonaRole } from '../../types/eios';
 import {
@@ -15,7 +15,10 @@ import { RadialGaugeEChart } from '../ui/ModernECharts';
 import {
   ENTERPRISE_PALETTE,
   EnterpriseBarChart,
+  FinancialHealthRadarChart,
+  FinancialSankeyFlowChart,
   FinancialWaterfall,
+  InteractiveBusinessFlowDiagram,
   TrendLineChart,
 } from '../charts';
 
@@ -26,6 +29,7 @@ interface Props {
   currency: 'IDR' | 'USD';
   usdRate: number;
   onNavigate: (center: CenterId) => void;
+  onRefreshContext?: () => Promise<void> | void;
 }
 
 export function ExecutiveIntelligenceCenter({
@@ -35,9 +39,11 @@ export function ExecutiveIntelligenceCenter({
   currency,
   usdRate,
   onNavigate,
+  onRefreshContext,
 }: Props) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingTemplate, setLoadingTemplate] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
 
@@ -84,6 +90,25 @@ export function ExecutiveIntelligenceCenter({
     loadData();
     runSimulation();
   }, [loadData]);
+
+  async function handleLoadEnterpriseTemplate() {
+    setLoadingTemplate(true);
+    setFeedback(null);
+    try {
+      await apiRequest('/workspace/load-template', { method: 'POST', role: 'CFO' });
+      await onRefreshContext?.();
+      await loadData();
+      await runSimulation();
+      setFeedback({
+        type: 'success',
+        message: 'Template data enterprise multi-entitas berhasil dimuat. Seluruh chart, Sankey P&L Flow, dan scorecard kini aktif.',
+      });
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err?.message || 'Gagal memuat template enterprise.' });
+    } finally {
+      setLoadingTemplate(false);
+    }
+  }
 
   async function convertInsightToDecision(insight: any) {
     try {
@@ -135,41 +160,67 @@ export function ExecutiveIntelligenceCenter({
   if (loading && !data) return <LoadingState label="Menghubungkan 10 pusat data enterprise..." />;
 
   const kpis = data?.kpis || {};
+  const sankeyRevenue = Number(kpis.revenue ?? 0);
+  const sankeyCogs = Number(kpis.cogs ?? Math.max(0, sankeyRevenue - Number(kpis.grossProfit ?? 0)));
+  const sankeyGrossProfit = Number(kpis.grossProfit ?? 0);
+  const sankeyOpex = Number(kpis.operatingExpenses ?? 0);
+  const sankeyTax = Number(kpis.taxExpense ?? 0);
+  const sankeyNet = Number(kpis.netProfit ?? 0);
+  const grossMarginPct = Number(
+    kpis.grossMarginPct ?? (sankeyRevenue > 0 ? Number(((sankeyGrossProfit / sankeyRevenue) * 100).toFixed(1)) : 0)
+  );
+  const currentRatioMax = Math.max(4, Math.ceil((Number(kpis.currentRatio) || 4) + 0.5));
 
   return (
     <div className="space-y-4">
       <PageHeader
-        domainLabel="Domain 10 · Executive Decision Intelligence"
+        domainLabel="Domain 10 · Executive Financial & Business Intelligence"
         title="Executive Intelligence Center"
-        subtitle="Sintesis lintas 9 pusat operasional: keuangan, biaya, anggaran, pengadaan, aset, sewa, kas, pajak & risiko."
+        subtitle="Sintesis lintas 9 pusat keuangan & operasional: general ledger, biaya, anggaran, pengadaan, aset, sewa PSAK 116, kas, pajak & risiko."
         actions={
           <div className="flex flex-wrap items-center gap-1.5">
             <button
+              type="button"
               onClick={() => onNavigate('data-input')}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-emerald-700 hover:bg-emerald-800 text-white whitespace-nowrap"
+              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-md text-white whitespace-nowrap"
+              style={{ backgroundColor: 'var(--fin-profit)' }}
             >
-              <FilePlus2 className="w-3.5 h-3.5" />
+              <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
               Input Data
             </button>
             <button
+              type="button"
               onClick={() => onNavigate('blueprint')}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
+              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap"
+              style={{
+                borderColor: 'var(--border-default)',
+                backgroundColor: 'var(--surface-card)',
+                color: 'var(--text-secondary)',
+              }}
             >
-              <Workflow className="w-3.5 h-3.5" />
+              <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
               Blueprint
             </button>
             <button
+              type="button"
               onClick={() => onNavigate('graph')}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
+              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap"
+              style={{
+                borderColor: 'var(--border-default)',
+                backgroundColor: 'var(--surface-card)',
+                color: 'var(--text-secondary)',
+              }}
             >
-              <GitBranch className="w-3.5 h-3.5" />
+              <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
               Graph
             </button>
             <button
+              type="button"
               onClick={() => onNavigate('ai-analyst')}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-sky-700 hover:bg-sky-800 text-white whitespace-nowrap"
+              className="eios-focus inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-md text-white whitespace-nowrap"
+              style={{ backgroundColor: 'var(--brand-primary)' }}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               Ask AI
             </button>
           </div>
@@ -181,45 +232,70 @@ export function ExecutiveIntelligenceCenter({
       )}
 
       {(data?.entityScorecard || []).length === 0 && (data?.insights || []).length === 0 && (
-        <div className="rounded-lg border border-sky-500/30 bg-sky-500/5 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          className="rounded-lg border px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3"
+          style={{
+            borderColor: 'color-mix(in srgb, var(--brand-primary) 30%, transparent)',
+            backgroundColor: 'var(--brand-primary-soft)',
+          }}
+        >
           <div className="space-y-0.5">
-            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-              Workspace Bersih — Belum Ada Data Transaksi
+            <div className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Workspace Bersih — Siap untuk Data Perusahaan Anda atau Simulasi Template Enterprise
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Tambahkan entitas, jurnal, anggaran, aset, atau batch CSV/JSON lewat Modul Input Data.
+            <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              Muat data template multi-entitas (Holding & Anak Usaha) dengan 1 klik untuk mengeksplorasi Sankey P&L Flow, Financial Waterfall, dan Scorecard, atau input data perusahaan Anda sendiri.
             </p>
           </div>
-          <button
-            onClick={() => onNavigate('data-input')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-sky-700 hover:bg-sky-800 text-white shrink-0 whitespace-nowrap"
-          >
-            <FilePlus2 className="w-3.5 h-3.5" />
-            Input Data
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={loadingTemplate}
+              onClick={handleLoadEnterpriseTemplate}
+              className="eios-focus inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md text-white whitespace-nowrap disabled:opacity-50"
+              style={{ backgroundColor: 'var(--brand-primary)' }}
+            >
+              <Database className="w-3.5 h-3.5" aria-hidden="true" />
+              {loadingTemplate ? 'Memuat Template...' : 'Muat Template Enterprise'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('data-input')}
+              className="eios-focus inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border whitespace-nowrap"
+              style={{
+                borderColor: 'var(--border-strong)',
+                backgroundColor: 'var(--surface-card)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
+              Input Manual
+            </button>
+          </div>
         </div>
       )}
 
-      {/* KPI Strip */}
+      {/* Executive KPI Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
         <KpiCard
           label="Pendapatan"
           value={formatCurrency(kpis.revenue || 0, currency, usdRate, true)}
           meta={`Laba Kotor: ${formatCurrency(kpis.grossProfit || 0, currency, usdRate, true)}`}
+          tone={(kpis.revenue || 0) > 0 ? 'positive' : 'neutral'}
           onClick={() => onNavigate('financial')}
         />
         <KpiCard
           label="Laba Bersih"
           value={formatCurrency(kpis.netProfit || 0, currency, usdRate, true)}
           meta={`Margin: ${kpis.netMarginPct ?? 0}%`}
-          tone={(kpis.netProfit || 0) > 0 ? 'positive' : 'danger'}
+          tone={(kpis.netProfit || 0) > 0 ? 'positive' : (kpis.netProfit || 0) < 0 ? 'danger' : 'neutral'}
           onClick={() => onNavigate('financial')}
         />
         <KpiCard
           label="Kas Bebas"
           value={formatCurrency(kpis.availableCashIdr || 0, currency, usdRate, true)}
           meta={`Curr. Ratio: ${kpis.currentRatio ?? 0}x`}
-          tone="positive"
+          tone={(kpis.availableCashIdr || 0) > 0 ? 'positive' : 'neutral'}
           onClick={() => onNavigate('treasury')}
         />
         <KpiCard
@@ -245,7 +321,57 @@ export function ExecutiveIntelligenceCenter({
         />
       </div>
 
-      {/* Visual Intelligence Grid */}
+      {/* Interactive End-to-End Business & Financial Control Flow */}
+      <Panel
+        title="Alur Kendali Bisnis & Keuangan End-to-End (Live Value-Chain Flow)"
+        subtitle="Klik modul manapun pada rantai nilai operasional untuk menelusuri detail transaksi, jurnal, dan otorisasi"
+      >
+        <InteractiveBusinessFlowDiagram
+          kpis={kpis}
+          currency={currency}
+          usdRate={usdRate}
+          onNavigate={onNavigate}
+        />
+      </Panel>
+
+      {/* Expert Visual Intelligence Row 1: Sankey P&L Flow + Executive Health Radar */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <Panel
+          className="xl:col-span-7"
+          title="Aliran Profitabilitas & Struktur Biaya (Sankey P&L Flow)"
+          subtitle="Dekomposisi aliran dana proporsional dari Pendapatan Usaha hingga Laba Bersih"
+        >
+          <FinancialSankeyFlowChart
+            revenue={sankeyRevenue}
+            cogs={sankeyCogs}
+            grossProfit={sankeyGrossProfit}
+            operatingExpenses={sankeyOpex}
+            taxExpense={sankeyTax}
+            netProfit={sankeyNet}
+            currency={currency}
+            usdRate={usdRate}
+            height={280}
+          />
+        </Panel>
+
+        <Panel
+          className="xl:col-span-5"
+          title="Executive Financial Health Radar"
+          subtitle="Skor 6 dimensi kesehatan finansial aktual terhadap benchmark institusi"
+        >
+          <FinancialHealthRadarChart
+            grossMarginPct={grossMarginPct}
+            netMarginPct={Number(kpis.netMarginPct ?? 0)}
+            currentRatio={Number(kpis.currentRatio ?? 0)}
+            budgetUtilizationPct={Number(kpis.budgetUtilizationPct ?? 0)}
+            highRiskCount={Number(kpis.highRiskCount ?? 0)}
+            workingCapitalPositive={(kpis.currentRatio ?? 0) >= 1}
+            height={280}
+          />
+        </Panel>
+      </div>
+
+      {/* Visual Intelligence Row 2: Gauges, Waterfall Bridge & Entity Margin Trend */}
       {(data?.entityScorecard || []).length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <Panel
@@ -259,8 +385,8 @@ export function ExecutiveIntelligenceCenter({
                 value={Number(kpis.netMarginPct ?? 0)}
                 max={50}
                 unit="%"
-                colorStart="#0ea5e9"
-                colorEnd="#10b981"
+                colorStart={ENTERPRISE_PALETTE.primary}
+                colorEnd={ENTERPRISE_PALETTE.positive}
                 height={155}
               />
               <RadialGaugeEChart
@@ -268,18 +394,18 @@ export function ExecutiveIntelligenceCenter({
                 value={Number(kpis.budgetUtilizationPct ?? 0)}
                 max={100}
                 unit="%"
-                colorStart="#6366f1"
-                colorEnd="#0ea5e9"
+                colorStart={ENTERPRISE_PALETTE.secondary}
+                colorEnd={ENTERPRISE_PALETTE.warning}
                 segmented
                 height={155}
               />
               <RadialGaugeEChart
                 title="Curr. Ratio"
                 value={Number(kpis.currentRatio ?? 0)}
-                max={4}
+                max={currentRatioMax}
                 unit="x"
-                colorStart="#10b981"
-                colorEnd="#06b6d4"
+                colorStart={ENTERPRISE_PALETTE.positive}
+                colorEnd={ENTERPRISE_PALETTE.accent}
                 segmented
                 height={155}
               />
@@ -294,54 +420,44 @@ export function ExecutiveIntelligenceCenter({
             <FinancialWaterfall
               height={195}
               valueFormatter={(v) => formatCurrency(v, currency, usdRate, true)}
-              data={
-                simResult?.baseline
-                  ? [
-                      {
-                        label: 'Pendapatan',
-                        value: simResult.baseline.revenue || 0,
-                        stepType: 'start',
-                        description: 'Total pendapatan usaha konsolidasi',
-                      },
-                      {
-                        label: 'COGS',
-                        value: -(simResult.baseline.cogs || 0),
-                        stepType: 'delta',
-                        description: 'Beban pokok penjualan langsung',
-                      },
-                      {
-                        label: 'Laba Kotor',
-                        value: simResult.baseline.grossProfit || 0,
-                        stepType: 'total',
-                        description: 'Margin kontribusi sebelum OpEx',
-                      },
-                      {
-                        label: 'Beban Ops',
-                        value: -(simResult.baseline.operatingExpenses || 0),
-                        stepType: 'delta',
-                        description: 'Biaya operasional & penyusutan',
-                      },
-                      {
-                        label: 'Pajak',
-                        value: -(simResult.baseline.taxExpense || 0),
-                        stepType: 'delta',
-                        description: 'Beban pajak penghasilan',
-                      },
-                      {
-                        label: 'Laba Bersih',
-                        value: simResult.baseline.netProfit || 0,
-                        stepType: 'total',
-                        description: 'Bottom-line net profit konsolidasi',
-                      },
-                    ]
-                  : [
-                      { label: 'Pendapatan', value: kpis.revenue || 0, stepType: 'start' },
-                      { label: 'COGS', value: -((kpis.revenue || 0) - (kpis.grossProfit || 0)), stepType: 'delta' },
-                      { label: 'Laba Kotor', value: kpis.grossProfit || 0, stepType: 'total' },
-                      { label: 'OpEx & Pajak', value: -((kpis.grossProfit || 0) - (kpis.netProfit || 0)), stepType: 'delta' },
-                      { label: 'Laba Bersih', value: kpis.netProfit || 0, stepType: 'total' },
-                    ]
-              }
+              data={[
+                {
+                  label: 'Pendapatan',
+                  value: sankeyRevenue,
+                  stepType: 'start',
+                  description: 'Total pendapatan usaha konsolidasi',
+                },
+                {
+                  label: 'COGS',
+                  value: -sankeyCogs,
+                  stepType: 'delta',
+                  description: 'Beban pokok penjualan langsung',
+                },
+                {
+                  label: 'Laba Kotor',
+                  value: sankeyGrossProfit,
+                  stepType: 'total',
+                  description: 'Margin kontribusi sebelum OpEx',
+                },
+                {
+                  label: 'Beban Ops',
+                  value: -sankeyOpex,
+                  stepType: 'delta',
+                  description: 'Biaya operasional & penyusutan',
+                },
+                {
+                  label: 'Pajak',
+                  value: -sankeyTax,
+                  stepType: 'delta',
+                  description: 'Beban pajak penghasilan',
+                },
+                {
+                  label: 'Laba Bersih',
+                  value: sankeyNet,
+                  stepType: 'total',
+                  description: 'Bottom-line net profit konsolidasi',
+                },
+              ]}
             />
           </Panel>
 

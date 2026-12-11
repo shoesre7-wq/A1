@@ -1,29 +1,26 @@
 import React from 'react';
 import { useIsDarkMode } from '../ui/EChartCanvas';
+import {
+  FINANCIAL_CHART_PALETTE,
+  FINANCIAL_SERIES_COLORS,
+  getInstitutionalChartTheme,
+} from '../../design/tokens';
 
 /**
- * Consistent, high-contrast enterprise color system shared across all EIOS Recharts components.
+ * Consistent, high-contrast institutional financial color system shared across all EIOS Recharts components.
  */
 export const ENTERPRISE_PALETTE = {
-  primary: '#0ea5e9', // Sky 500 — primary revenue / asset anchor
-  secondary: '#6366f1', // Indigo 500 — comparative series / subtotal
-  positive: '#10b981', // Emerald 500 — favorable delta / profit / OTD
-  warning: '#f59e0b', // Amber 500 — tax / threshold / fiscal book
-  negative: '#f43f5e', // Rose 500 — expense / unfavorable delta / risk
-  accent: '#06b6d4', // Cyan 500 — liquidity / auxiliary metric
-  violet: '#8b5cf6', // Violet 500 — secondary category
-  neutral: '#64748b', // Slate 500 — baseline comparison
+  primary: FINANCIAL_CHART_PALETTE.primary,     // Executive Cobalt — Revenue / Asset anchor
+  secondary: FINANCIAL_CHART_PALETTE.secondary, // Steel Teal — Comparative series / subtotal
+  positive: FINANCIAL_CHART_PALETTE.positive,   // Institutional Emerald — Profit / Favorable
+  warning: FINANCIAL_CHART_PALETTE.warning,     // Bullion Gold — Tax / Margin / Threshold
+  negative: FINANCIAL_CHART_PALETTE.negative,   // Fiscal Crimson — Cost / Risk / Deficit
+  accent: FINANCIAL_CHART_PALETTE.accent,       // Oceanic Blue — Liquidity / Treasury
+  violet: FINANCIAL_CHART_PALETTE.gold,         // Reserve Gold (replaces purple-on-dark)
+  neutral: FINANCIAL_CHART_PALETTE.neutral,     // Graphite Slate — Baseline
 } as const;
 
-export const ENTERPRISE_SERIES_COLORS = [
-  ENTERPRISE_PALETTE.primary,
-  ENTERPRISE_PALETTE.secondary,
-  ENTERPRISE_PALETTE.positive,
-  ENTERPRISE_PALETTE.warning,
-  ENTERPRISE_PALETTE.negative,
-  ENTERPRISE_PALETTE.accent,
-  ENTERPRISE_PALETTE.violet,
-];
+export const ENTERPRISE_SERIES_COLORS = FINANCIAL_SERIES_COLORS;
 
 export interface StandardChartDatum {
   label: string;
@@ -57,14 +54,15 @@ export interface StandardChartProps {
 
 export function useChartPaletteTheme() {
   const isDark = useIsDarkMode();
+  const theme = getInstitutionalChartTheme(isDark);
   return {
     isDark,
-    axisText: isDark ? '#94a3b8' : '#64748b',
-    labelText: isDark ? '#cbd5e1' : '#334155',
-    gridLine: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
-    cursorFill: isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.04)',
-    zeroLine: isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(15, 23, 42, 0.25)',
-    barTrack: isDark ? 'rgba(30, 41, 59, 0.4)' : 'rgba(241, 245, 249, 0.8)',
+    axisText: theme.muted,
+    labelText: theme.text,
+    gridLine: theme.gridLine,
+    cursorFill: theme.cursorFill,
+    zeroLine: theme.zeroLine,
+    barTrack: theme.barTrack,
   };
 }
 
@@ -97,9 +95,19 @@ export function EnterpriseChartTooltip({
   if (visibleItems.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 shadow-lg text-xs max-w-[260px]">
+    <div
+      className="rounded-lg border px-3 py-2.5 text-xs max-w-[270px]"
+      style={{
+        backgroundColor: 'var(--surface-elevated)',
+        borderColor: 'var(--border-strong)',
+        boxShadow: 'var(--shadow-elevated)',
+      }}
+    >
       {label !== undefined && label !== '' && (
-        <div className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5 border-b border-slate-100 dark:border-slate-800 pb-1">
+        <div
+          className="font-semibold mb-1.5 pb-1 border-b"
+          style={{ color: 'var(--text-primary)', borderColor: 'var(--border-hairline)' }}
+        >
           {String(label)}
         </div>
       )}
@@ -119,14 +127,17 @@ export function EnterpriseChartTooltip({
 
           return (
             <div key={`${String(entry.dataKey)}-${idx}`} className="flex items-center justify-between gap-4">
-              <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate">
+              <span className="inline-flex items-center gap-1.5 truncate" style={{ color: 'var(--text-secondary)' }}>
                 <span
                   className="w-2 h-2 rounded-xs shrink-0"
                   style={{ backgroundColor: entry.color || ENTERPRISE_PALETTE.primary }}
                 />
                 <span className="truncate">{entry.name}</span>
               </span>
-              <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-50 shrink-0">
+              <span
+                className="font-mono tabular-nums font-semibold shrink-0"
+                style={{ color: 'var(--text-primary)' }}
+              >
                 {formatted}
               </span>
             </div>

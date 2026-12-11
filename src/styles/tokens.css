@@ -1,0 +1,168 @@
+/* ==========================================================================
+   EIOS Institutional Financial & Business Design Tokens (CSS Layer)
+   Themes: Light (Private Banking Ivory) & Dark (Obsidian Financial Ledger)
+   Density: compact | comfortable | spacious (data-density + @container style)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand & Financial Accents */
+  --brand-primary: #1d6fe2;
+  --brand-primary-hover: #1554b0;
+  --brand-primary-soft: rgba(29, 111, 226, 0.1);
+  --brand-gold: #c8922a;
+  --brand-gold-soft: rgba(200, 146, 42, 0.12);
+
+  /* Financial Semantics (Light) */
+  --fin-profit: #059669;
+  --fin-profit-bg: rgba(5, 150, 105, 0.1);
+  --fin-loss: #dc2626;
+  --fin-loss-bg: rgba(220, 38, 38, 0.1);
+  --fin-warning: #b45309;
+  --fin-warning-bg: rgba(217, 119, 6, 0.11);
+  --fin-asset: #1d6fe2;
+  --fin-asset-bg: rgba(29, 111, 226, 0.1);
+  --fin-liability: #0f766e;
+  --fin-liability-bg: rgba(13, 148, 136, 0.1);
+
+  /* Surfaces (Private Banking Light / Warm Ivory Paper) */
+  --surface-canvas: #f3f5f8;
+  --surface-sidebar: #ffffff;
+  --surface-header: rgba(255, 255, 255, 0.92);
+  --surface-card: #ffffff;
+  --surface-elevated: #fafbfd;
+  --surface-subtle: #f6f8fb;
+  --surface-hover: #eef2f7;
+  --surface-selected: rgba(29, 111, 226, 0.08);
+  --surface-table-head: #f6f8fb;
+  --surface-zebra: rgba(15, 23, 42, 0.018);
+
+  /* Borders (Light) */
+  --border-hairline: rgba(15, 23, 42, 0.07);
+  --border-default: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --border-focus: #1d6fe2;
+
+  /* Text (Light) */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  /* Elevation & Depth (Light) */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 8px 24px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-kpi-hover: 0 4px 14px rgba(29, 111, 226, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Default Reactive Density Tokens (comfortable) */
+  --density: comfortable;
+  --space-panel-x: 1.125rem;
+  --space-panel-y: 1rem;
+  --space-panel-head-y: 0.75rem;
+  --space-kpi-x: 1rem;
+  --space-kpi-y: 0.875rem;
+  --space-cell-y: 0.5625rem;
+  --space-cell-x: 0.6875rem;
+  --space-section-gap: 1rem;
+}
+
+.dark {
+  /* Brand & Financial Accents (Obsidian Ledger Dark) */
+  --brand-primary: #3b82f6;
+  --brand-primary-hover: #2563eb;
+  --brand-primary-soft: rgba(59, 130, 246, 0.14);
+  --brand-gold: #e0a93b;
+  --brand-gold-soft: rgba(224, 169, 59, 0.14);
+
+  /* Financial Semantics (Dark) */
+  --fin-profit: #34d399;
+  --fin-profit-bg: rgba(16, 185, 129, 0.12);
+  --fin-loss: #fb7185;
+  --fin-loss-bg: rgba(244, 63, 94, 0.13);
+  --fin-warning: #fbbf24;
+  --fin-warning-bg: rgba(245, 158, 11, 0.13);
+  --fin-asset: #60a5fa;
+  --fin-asset-bg: rgba(59, 130, 246, 0.14);
+  --fin-liability: #2dd4bf;
+  --fin-liability-bg: rgba(20, 184, 166, 0.12);
+
+  /* Surfaces (Obsidian Graphite Stepping — Layered Depth) */
+  --surface-canvas: #080c14;
+  --surface-sidebar: #0c121d;
+  --surface-header: rgba(12, 18, 29, 0.9);
+  --surface-card: #111826;
+  --surface-elevated: #162033;
+  --surface-subtle: #0e1522;
+  --surface-hover: rgba(148, 163, 184, 0.08);
+  --surface-selected: rgba(59, 130, 246, 0.15);
+  --surface-table-head: #0d1421;
+  --surface-zebra: rgba(255, 255, 255, 0.018);
+
+  /* Borders (Dark) */
+  --border-hairline: rgba(148, 163, 184, 0.1);
+  --border-default: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-focus: #3b82f6;
+
+  /* Text (Dark) */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb4;
+
+  /* Elevation & Depth (Dark — Top Hairline Highlight + Ambient Shadow) */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 40px rgba(0, 0, 0, 0.48);
+  --shadow-kpi-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.36);
+}
+
+/* Reactive Density Modes (Attribute Fallback + Modern @container style()) */
+:where([data-density="compact"]) {
+  --density: compact;
+  --space-panel-x: 0.875rem;
+  --space-panel-y: 0.75rem;
+  --space-panel-head-y: 0.5625rem;
+  --space-kpi-x: 0.75rem;
+  --space-kpi-y: 0.625rem;
+  --space-cell-y: 0.375rem;
+  --space-cell-x: 0.5rem;
+  --space-section-gap: 0.75rem;
+}
+
+:where([data-density="spacious"]) {
+  --density: spacious;
+  --space-panel-x: 1.5rem;
+  --space-panel-y: 1.375rem;
+  --space-panel-head-y: 1rem;
+  --space-kpi-x: 1.25rem;
+  --space-kpi-y: 1.125rem;
+  --space-cell-y: 0.75rem;
+  --space-cell-x: 0.875rem;
+  --space-section-gap: 1.375rem;
+}
+
+@container style(--density: compact) {
+  .eios-panel-body {
+    padding: 0.75rem 0.875rem;
+  }
+  .eios-kpi-card {
+    padding: 0.625rem 0.75rem;
+  }
+}
+
+@container style(--density: spacious) {
+  .eios-panel-body {
+    padding: 1.375rem 1.5rem;
+  }
+  .eios-kpi-card {
+    padding: 1.125rem 1.25rem;
+  }
+}

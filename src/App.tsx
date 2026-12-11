@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -6,6 +6,7 @@ import {
   Building2,
   Calculator,
   CheckSquare,
+  Command,
   Cpu,
   Database,
   DollarSign,
@@ -26,12 +27,16 @@ import {
   Moon,
   Network,
   PackageSearch,
+  PanelLeftClose,
+  PanelLeftOpen,
   Receipt,
   Scale,
   Search,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   ShoppingCart,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   Wallet,
@@ -40,7 +45,9 @@ import {
 } from 'lucide-react';
 import { apiRequest, setAuthLockedListener } from './lib/api';
 import { AuthStatusData, CenterId, GlobalContextData, PERSONA_ROLES, PersonaRole } from './types/eios';
+import { UiDensity } from './design/tokens';
 import { PinLoginScreen } from './components/auth/PinLoginScreen';
+import { CommandPalette, CommandNavItem } from './components/layout/CommandPalette';
 import { AppSettingsCenter } from './components/centers/AppSettingsCenter';
 import { ExecutiveIntelligenceCenter } from './components/centers/ExecutiveIntelligenceCenter';
 import { OntologyGraphExplorer } from './components/centers/OntologyGraphExplorer';
@@ -80,14 +87,28 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Decision Intelligence',
+    label: 'Executive & Strategy',
     items: [
       { id: 'executive', label: 'Executive Overview', icon: BarChart3 },
-      { id: 'data-input', label: 'Input Data', icon: FilePlus2 },
-      { id: 'synthetic-data', label: 'Synthetic Data', icon: FlaskConical },
-      { id: 'graph', label: 'Ontology Graph', icon: GitBranch },
+      { id: 'data-input', label: 'Input Data & Import', icon: FilePlus2 },
+      { id: 'graph', label: 'Ontology & Flow Graph', icon: GitBranch },
       { id: 'ai-analyst', label: 'AI Research & Ask', icon: Sparkles },
-      { id: 'blueprint', label: 'Blueprint & Flow', icon: Workflow },
+      { id: 'blueprint', label: 'Blueprint & Workflow', icon: Workflow },
+      { id: 'synthetic-data', label: 'Stress & Synthetic Lab', icon: FlaskConical },
+    ],
+  },
+  {
+    label: 'Finance & Operations (01–09)',
+    items: [
+      { id: 'financial', label: '01. General Ledger & P&L', icon: BookOpen },
+      { id: 'cost', label: '02. Cost Intelligence', icon: Activity },
+      { id: 'budget', label: '03. Budget Control', icon: Wallet },
+      { id: 'procurement', label: '04. Procurement & PO', icon: ShoppingCart },
+      { id: 'fixed-assets', label: '05. Fixed Assets', icon: Cpu },
+      { id: 'leases', label: '06. Lease PSAK 116', icon: FileSpreadsheet },
+      { id: 'treasury', label: '07. Treasury & Kas', icon: Landmark },
+      { id: 'tax', label: '08. Tax Compliance (ID)', icon: Receipt },
+      { id: 'risk', label: '09. Enterprise Risk', icon: ShieldAlert },
     ],
   },
   {
@@ -110,30 +131,22 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Domain Centers (01–09)',
-    items: [
-      { id: 'financial', label: '01. Financial Control', icon: BookOpen },
-      { id: 'cost', label: '02. Cost Intelligence', icon: Activity },
-      { id: 'budget', label: '03. Budget Control', icon: Wallet },
-      { id: 'procurement', label: '04. Procurement', icon: ShoppingCart },
-      { id: 'fixed-assets', label: '05. Fixed Assets', icon: Cpu },
-      { id: 'leases', label: '06. Lease PSAK 116', icon: FileSpreadsheet },
-      { id: 'treasury', label: '07. Treasury & Cash', icon: Landmark },
-      { id: 'tax', label: '08. Tax (ID)', icon: Receipt },
-      { id: 'risk', label: '09. Enterprise Risk', icon: ShieldAlert },
-    ],
-  },
-  {
-    label: 'Governance',
+    label: 'Governance & System',
     items: [
       { id: 'data-foundation', label: 'Data Foundation', icon: Database },
-      { id: 'calculations', label: 'Rules & Calc', icon: Calculator },
+      { id: 'calculations', label: 'Rules & Formula Suite', icon: Calculator },
       { id: 'workflows', label: 'Approvals (SoD)', icon: CheckSquare },
       { id: 'audit', label: 'Audit Trail', icon: Scale },
-      { id: 'settings', label: 'Pengaturan Aplikasi', icon: Settings },
+      { id: 'settings', label: 'Pengaturan & Tokens', icon: Settings },
     ],
   },
 ];
+
+const DENSITY_LABELS: Record<UiDensity, string> = {
+  compact: 'Compact',
+  comfortable: 'Normal',
+  spacious: 'Spacious',
+};
 
 export default function App() {
   const [activeCenter, setActiveCenter] = useState<CenterId>('executive');
@@ -148,7 +161,18 @@ export default function App() {
     }
     return true;
   });
+  const [density, setDensity] = useState<UiDensity>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('eios-density') as UiDensity | null;
+      if (saved === 'compact' || saved === 'comfortable' || saved === 'spacious') {
+        return saved;
+      }
+    }
+    return 'comfortable';
+  });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   const [authStatus, setAuthStatus] = useState<AuthStatusData | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -177,6 +201,12 @@ export default function App() {
       localStorage.setItem('eios-theme', 'light');
     }
   }, [darkMode]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.density = density;
+    localStorage.setItem('eios-density', density);
+  }, [density]);
 
   const fetchAuthStatus = useCallback(async () => {
     try {
@@ -226,6 +256,19 @@ export default function App() {
 
   const isUnlocked = Boolean(authStatus && (!authStatus.pinEnabled || authStatus.authenticated));
 
+  // Global Ctrl+K / Cmd+K shortcut for Command Palette
+  useEffect(() => {
+    if (!isUnlocked) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isUnlocked]);
+
   const handleLockApp = useCallback(async () => {
     try {
       await apiRequest('/auth/logout', {
@@ -236,6 +279,7 @@ export default function App() {
     } catch {
       // Force local lock even if request fails
     }
+    setCommandOpen(false);
     setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
   }, [role]);
 
@@ -299,9 +343,22 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [searchQuery, role, isUnlocked]);
 
+  const flatCommandItems = useMemo<CommandNavItem[]>(
+    () =>
+      NAV_GROUPS.flatMap((g) =>
+        g.items.map((item) => ({
+          id: item.id,
+          label: item.label,
+          group: g.label,
+          icon: item.icon,
+        }))
+      ),
+    []
+  );
+
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090E1A] text-slate-600 dark:text-slate-300 text-xs">
+      <div className="eios-canvas min-h-screen flex items-center justify-center text-xs" style={{ color: 'var(--text-muted)' }}>
         Memeriksa status keamanan aplikasi...
       </div>
     );
@@ -321,6 +378,11 @@ export default function App() {
   }
 
   const usdRate = contextData.exchangeRates.find((r) => r.from_currency === 'USD')?.rate ?? 15850;
+  const activePeriod = contextData.periods.find((p) => !p.is_locked)?.period_code || contextData.periods[0]?.period_code || '2026-12';
+  const holdingName =
+    contextData.entities.find((e) => e.entity_type === 'HOLDING')?.name ||
+    contextData.entities[0]?.name ||
+    'Workspace Bersih';
 
   function navigateTo(center: CenterId) {
     setActiveCenter(center);
@@ -329,30 +391,61 @@ export default function App() {
     setSearchResults([]);
   }
 
-  const sidebarContent = (
+  function cycleDensity() {
+    setDensity((prev) => (prev === 'compact' ? 'comfortable' : prev === 'comfortable' ? 'spacious' : 'compact'));
+  }
+
+  const renderSidebar = (collapsed: boolean) => (
     <div className="flex flex-col h-full">
-      <div className="px-3.5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
-        <div className="w-6 h-6 rounded-md bg-sky-700 text-white flex items-center justify-center shrink-0">
-          <Layers className="w-3.5 h-3.5" />
-        </div>
-        <div className="min-w-0">
-          <div className="text-xs font-bold tracking-tight text-slate-900 dark:text-slate-50 truncate">
-            {authStatus?.appTitle || 'EIOS Platform'}
+      {/* Brand Header */}
+      <div
+        className={`px-3 py-3 border-b flex items-center ${collapsed ? 'justify-center' : 'justify-between gap-2'}`}
+        style={{ borderColor: 'var(--border-hairline)' }}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className="w-7 h-7 rounded-lg text-white flex items-center justify-center shrink-0"
+            style={{ backgroundColor: 'var(--brand-primary)' }}
+          >
+            <Layers className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-            {contextData.entities.find((e) => e.entity_type === 'HOLDING')?.name ||
-              contextData.entities[0]?.name ||
-              'Workspace Bersih'}
-          </div>
+          {!collapsed && (
+            <div className="min-w-0">
+              <div className="text-xs font-bold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
+                {authStatus?.appTitle || 'EIOS Platform'}
+              </div>
+              <div className="text-[10px] truncate" style={{ color: 'var(--text-muted)' }}>
+                {holdingName}
+              </div>
+            </div>
+          )}
         </div>
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(true)}
+            className="hidden lg:inline-flex eios-focus p-1 rounded-md"
+            style={{ color: 'var(--text-muted)' }}
+            aria-label="Ciutkan sidebar"
+            title="Ciutkan sidebar"
+          >
+            <PanelLeftClose className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+      {/* Navigation Groups */}
+      <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4" aria-label="Navigasi utama">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <div className="px-2 mb-1 text-[10px] font-semibold tracking-wide text-slate-400 dark:text-slate-500">
-              {group.label}
-            </div>
+            {!collapsed && (
+              <div
+                className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.06em]"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                {group.label}
+              </div>
+            )}
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon;
@@ -360,15 +453,27 @@ export default function App() {
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => navigateTo(item.id)}
-                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                      active
-                        ? 'bg-sky-600/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                    }`}
+                    title={collapsed ? `${item.label} (${group.label})` : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    className={`eios-focus relative w-full flex items-center ${
+                      collapsed ? 'justify-center px-2 py-2' : 'gap-2.5 px-2.5 py-1.5'
+                    } rounded-md text-xs font-medium transition-colors whitespace-nowrap`}
+                    style={{
+                      backgroundColor: active ? 'var(--surface-selected)' : 'transparent',
+                      color: active ? 'var(--brand-primary)' : 'var(--text-secondary)',
+                    }}
                   >
+                    {active && !collapsed && (
+                      <span
+                        className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r"
+                        style={{ backgroundColor: 'var(--brand-primary)' }}
+                        aria-hidden="true"
+                      />
+                    )}
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    {!collapsed && <span className="truncate">{item.label}</span>}
                   </button>
                 );
               })}
@@ -376,138 +481,281 @@ export default function App() {
           </div>
         ))}
       </nav>
+
+      {/* Bottom Institutional System Status Footer */}
+      <div
+        className="px-2.5 py-2.5 border-t text-[10.5px]"
+        style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}
+      >
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(false)}
+            className="eios-focus w-full flex items-center justify-center p-1.5 rounded-md"
+            style={{ color: 'var(--text-muted)' }}
+            aria-label="Perluas sidebar"
+            title="Perluas sidebar"
+          >
+            <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono truncate" style={{ color: 'var(--text-muted)' }}>
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: 'var(--fin-profit)' }} aria-hidden="true" />
+              SQLite WAL
+            </span>
+            <span
+              className="inline-flex items-center gap-1 font-medium shrink-0"
+              style={{ color: authStatus?.pinEnabled ? 'var(--fin-profit)' : 'var(--fin-warning)' }}
+            >
+              <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+              {authStatus?.pinEnabled ? 'PIN Aktif' : 'PIN Off'}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-[#090E1A] text-slate-900 dark:text-slate-100">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-56 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1322] sticky top-0 h-screen">
-        {sidebarContent}
+    <div className="eios-canvas min-h-screen flex">
+      {/* Desktop Sidebar Rail */}
+      <aside
+        className={`hidden lg:block shrink-0 border-r eios-sidebar sticky top-0 h-screen transition-[width] duration-200 ${
+          sidebarCollapsed ? 'w-14' : 'w-60'
+        }`}
+      >
+        {renderSidebar(sidebarCollapsed)}
       </aside>
 
       {/* Mobile Sidebar Overlay */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-64 bg-white dark:bg-[#0D1322] border-r border-slate-200 dark:border-slate-800 h-full">
-            <div className="flex justify-end p-1.5 border-b border-slate-200 dark:border-slate-800">
-              <button onClick={() => setMobileMenuOpen(false)} className="p-1.5 text-slate-500" aria-label="Tutup menu">
-                <X className="w-4 h-4" />
+          <div className="w-64 eios-sidebar border-r h-full flex flex-col">
+            <div
+              className="flex justify-end p-1.5 border-b"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="eios-focus p-1.5 rounded"
+                style={{ color: 'var(--text-muted)' }}
+                aria-label="Tutup menu"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
-            {sidebarContent}
+            <div className="flex-1 min-h-0">{renderSidebar(false)}</div>
           </div>
-          <div className="flex-1 bg-slate-950/50" onClick={() => setMobileMenuOpen(false)} />
+          <div className="flex-1 bg-slate-950/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
         </div>
       )}
 
-      {/* Main Column */}
+      {/* Main Executive Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0D1322]/95 backdrop-blur px-4 py-2 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+        {/* Top Utility Bar */}
+        <header className="eios-header sticky top-0 z-30 border-b backdrop-blur px-4 py-2 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+              className="lg:hidden eios-focus p-1.5 rounded-md border"
+              style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
               aria-label="Buka navigasi"
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
 
             {/* Global Ontology Search */}
-            <div className="relative flex-1 max-w-sm">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative flex-1 max-w-xs sm:max-w-sm">
+              <Search
+                className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                style={{ color: 'var(--text-muted)' }}
+                aria-hidden="true"
+              />
               <input
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari entitas, aset, anggaran, risiko..."
-                className="w-full pl-8 pr-2.5 py-1 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                placeholder="Cari entitas, aset, budget, risiko..."
+                aria-label="Pencarian cepat ontologi"
+                className="eios-field w-full pl-8 pr-2.5 py-1.5 text-xs rounded-md border"
+                style={{
+                  borderColor: 'var(--border-default)',
+                  backgroundColor: 'var(--surface-subtle)',
+                  color: 'var(--text-primary)',
+                }}
               />
               {searchResults.length > 0 && (
-                <div className="absolute left-0 right-0 mt-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] shadow-xl z-40 divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
+                <div
+                  className="absolute left-0 right-0 mt-1.5 rounded-lg border shadow-xl z-40 divide-y max-h-72 overflow-y-auto"
+                  style={{
+                    backgroundColor: 'var(--surface-elevated)',
+                    borderColor: 'var(--border-strong)',
+                  }}
+                >
                   {searchResults.map((res) => (
                     <button
                       key={`${res.type}-${res.id}`}
+                      type="button"
                       onClick={() => navigateTo(res.domain)}
-                      className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2"
+                      className="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 hover:opacity-90"
+                      style={{ borderColor: 'var(--border-hairline)' }}
                     >
                       <div className="min-w-0">
-                        <div className="font-medium text-slate-900 dark:text-slate-100 truncate">{res.label}</div>
-                        <div className="font-mono text-[11px] text-slate-500">{res.type} · {res.code}</div>
+                        <div className="font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
+                          {res.label}
+                        </div>
+                        <div className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                          {res.type} · {res.code}
+                        </div>
                       </div>
-                      <span className="text-[11px] text-sky-600 dark:text-sky-400 shrink-0">Buka</span>
+                      <span className="text-[11px] font-semibold shrink-0" style={{ color: 'var(--brand-primary)' }}>
+                        Buka
+                      </span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
+
+            {/* Command Palette Trigger */}
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              className="hidden md:inline-flex eios-focus items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-medium whitespace-nowrap"
+              style={{
+                borderColor: 'var(--border-default)',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-muted)',
+              }}
+              title="Buka Command Palette (Ctrl+K)"
+            >
+              <Command className="w-3 h-3" aria-hidden="true" />
+              <span>Navigasi</span>
+              <kbd
+                className="font-mono text-[10px] px-1 py-0.2 rounded border"
+                style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
+              >
+                Ctrl K
+              </kbd>
+            </button>
           </div>
 
-          {/* Context Selectors & Dark Mode */}
+          {/* Right Context Controls */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="hidden md:flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 bg-slate-50 dark:bg-slate-900">
-              <Building2 className="w-3.5 h-3.5 text-slate-500" />
+            <div
+              className="hidden xl:flex items-center gap-1.5 border rounded-md px-2 py-1"
+              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
+            >
+              <Building2 className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
               <select
                 value={entityId}
                 onChange={(e) => setEntityId(e.target.value)}
                 aria-label="Pilih Entitas Hukum"
-                className="bg-transparent text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none max-w-[160px]"
+                className="bg-transparent text-xs font-medium focus:outline-none max-w-[155px]"
+                style={{ color: 'var(--text-primary)' }}
               >
-                <option value="ALL" className="dark:bg-slate-900">Semua Entitas</option>
+                <option value="ALL" className="dark:bg-[#111826]">Semua Entitas</option>
                 {contextData.entities.map((ent) => (
-                  <option key={ent.id} value={ent.id} className="dark:bg-slate-900">
+                  <option key={ent.id} value={ent.id} className="dark:bg-[#111826]">
                     {ent.name}
                   </option>
                 ))}
               </select>
             </div>
 
-            <select
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value as 'IDR' | 'USD')}
-              aria-label="Mata Uang Tampilan"
-              className="rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1 text-xs font-mono font-medium text-slate-800 dark:text-slate-200"
+            {/* Segmented Currency Switcher */}
+            <div
+              className="inline-flex rounded-md border p-0.5"
+              role="group"
+              aria-label="Mata uang tampilan"
+              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
             >
-              <option value="IDR">IDR</option>
-              <option value="USD">USD</option>
-            </select>
+              {(['IDR', 'USD'] as const).map((cur) => (
+                <button
+                  key={cur}
+                  type="button"
+                  onClick={() => setCurrency(cur)}
+                  aria-pressed={currency === cur}
+                  className="eios-focus px-2 py-0.5 rounded text-[11px] font-mono font-semibold transition-colors"
+                  style={{
+                    backgroundColor: currency === cur ? 'var(--brand-primary)' : 'transparent',
+                    color: currency === cur ? '#FFFFFF' : 'var(--text-muted)',
+                  }}
+                >
+                  {cur}
+                </button>
+              ))}
+            </div>
 
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as PersonaRole)}
               aria-label="Konteks Peran Aktif"
-              className="rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-200 max-w-[130px]"
+              className="eios-field rounded-md border px-2 py-1 text-xs font-medium max-w-[115px]"
+              style={{
+                borderColor: 'var(--border-default)',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-primary)',
+              }}
             >
               {PERSONA_ROLES.map((r) => (
-                <option key={r} value={r} className="dark:bg-slate-900">
+                <option key={r} value={r} className="dark:bg-[#111826]">
                   {r}
                 </option>
               ))}
             </select>
 
+            {/* Density Cycle Toggle */}
+            <button
+              type="button"
+              onClick={cycleDensity}
+              className="hidden 2xl:inline-flex eios-focus items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap"
+              style={{
+                borderColor: 'var(--border-default)',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+              title="Ubah kerapatan tampilan (Compact / Normal / Spacious)"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{DENSITY_LABELS[density]}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setDarkMode(!darkMode)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+              className="eios-focus inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap"
+              style={{
+                borderColor: 'var(--border-default)',
+                backgroundColor: 'var(--surface-subtle)',
+                color: 'var(--text-secondary)',
+              }}
               aria-label={darkMode ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
             >
-              {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-700" />}
-              <span className="hidden sm:inline">{darkMode ? 'Light' : 'Dark'}</span>
+              {darkMode ? (
+                <Sun className="w-3.5 h-3.5" style={{ color: 'var(--brand-gold)' }} aria-hidden="true" />
+              ) : (
+                <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">{darkMode ? 'Ivory' : 'Obsidian'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigateTo('settings')}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors ${
-                activeCenter === 'settings'
-                  ? 'border-sky-500/50 bg-sky-600/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'
-                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-              aria-label="Pengaturan Aplikasi & PIN"
-              title="Pengaturan Aplikasi & PIN"
+              className="eios-focus inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors"
+              style={{
+                borderColor: activeCenter === 'settings' ? 'var(--brand-primary)' : 'var(--border-default)',
+                backgroundColor: activeCenter === 'settings' ? 'var(--surface-selected)' : 'var(--surface-subtle)',
+                color: activeCenter === 'settings' ? 'var(--brand-primary)' : 'var(--text-secondary)',
+              }}
+              aria-label="Pengaturan Aplikasi, PIN & Design Tokens"
+              title="Pengaturan Aplikasi, PIN & Design Tokens"
             >
-              <Settings className="w-3.5 h-3.5" />
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden xl:inline">Pengaturan</span>
             </button>
 
@@ -515,49 +763,85 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLockApp}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-500/30 whitespace-nowrap transition-colors"
+                className="eios-focus inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors"
+                style={{
+                  borderColor: 'var(--border-default)',
+                  backgroundColor: 'var(--surface-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
                 aria-label="Kunci Aplikasi (PIN)"
                 title="Kunci Aplikasi (PIN)"
               >
-                <Lock className="w-3.5 h-3.5" />
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Kunci</span>
               </button>
             )}
           </div>
         </header>
 
-        {/* Default PIN Reminder Notice (shown only while factory default PIN is active) */}
-        {authStatus?.pinEnabled && authStatus.isDefaultPin && activeCenter !== 'settings' && (
-          <div className="bg-sky-500/10 border-b border-sky-500/25 px-4 py-1 flex items-center justify-between gap-2 text-[11px] text-sky-900 dark:text-sky-200">
+        {/* Executive Context & FX Ribbon */}
+        <div
+          className="px-4 py-1.5 border-b flex flex-wrap items-center justify-between gap-2 text-[11px]"
+          style={{
+            backgroundColor: 'var(--surface-subtle)',
+            borderColor: 'var(--border-hairline)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-3 font-mono">
+            <span>
+              PERIODE <strong style={{ color: 'var(--text-primary)' }}>{activePeriod}</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              USD/IDR <strong style={{ color: 'var(--brand-gold)' }}>Rp {usdRate.toLocaleString('id-ID')}</strong>
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">
+              ENTITAS <strong style={{ color: 'var(--text-primary)' }}>{contextData.entities.length}</strong>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {authStatus?.pinEnabled && authStatus.isDefaultPin && activeCenter !== 'settings' && (
+              <button
+                type="button"
+                onClick={() => navigateTo('settings')}
+                className="inline-flex items-center gap-1 font-semibold underline hover:opacity-80"
+                style={{ color: 'var(--brand-primary)' }}
+              >
+                <KeyRound className="w-3 h-3" aria-hidden="true" />
+                PIN masih default (123456) — Ubah di Pengaturan
+              </button>
+            )}
+            <span className="hidden md:inline font-mono text-[10.5px]">
+              MODE: <strong style={{ color: 'var(--text-secondary)' }}>{contextData.workspaceMode.toUpperCase()}</strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Conditional Synthetic Data Isolation Notice */}
+        {(contextData.syntheticRecordCount || 0) > 0 && (
+          <div
+            className="border-b px-4 py-1 flex items-center justify-between gap-2 text-[11px]"
+            style={{
+              backgroundColor: 'var(--fin-warning-bg)',
+              borderColor: 'color-mix(in srgb, var(--fin-warning) 30%, transparent)',
+              color: 'var(--fin-warning)',
+            }}
+          >
             <div className="flex items-center gap-1.5 truncate">
-              <KeyRound className="w-3 h-3 shrink-0 text-sky-600 dark:text-sky-400" />
-              <span>
-                PIN login masih menggunakan kode bawaan (<code className="font-mono font-semibold">123456</code>).
+              <FlaskConical className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span className="font-mono font-semibold">DATA SIMULASI</span>
+              <span className="hidden sm:inline font-mono">
+                · {(contextData.syntheticRecordCount || 0).toLocaleString('id-ID')} record (
+                {contextData.activeSyntheticScenario || 'BASE_CASE'})
               </span>
             </div>
             <button
               type="button"
-              onClick={() => navigateTo('settings')}
-              className="text-[11px] font-semibold underline hover:opacity-80 whitespace-nowrap shrink-0"
-            >
-              Ubah PIN di Pengaturan
-            </button>
-          </div>
-        )}
-
-        {/* Conditional Synthetic Data Isolation Notice (hidden when workspace is clean) */}
-        {(contextData.syntheticRecordCount || 0) > 0 && (
-          <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-1 flex items-center justify-between gap-2 text-[11px] text-amber-900 dark:text-amber-200">
-            <div className="flex items-center gap-1.5 truncate">
-              <FlaskConical className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-400" />
-              <span className="font-mono font-semibold">DATA SIMULASI</span>
-              <span className="hidden sm:inline font-mono">
-                · {(contextData.syntheticRecordCount || 0).toLocaleString('id-ID')} record ({contextData.activeSyntheticScenario || 'BASE_CASE'})
-              </span>
-            </div>
-            <button
               onClick={() => navigateTo('synthetic-data')}
-              className="text-[11px] font-medium underline hover:opacity-80 whitespace-nowrap shrink-0"
+              className="text-[11px] font-semibold underline hover:opacity-80 whitespace-nowrap shrink-0"
             >
               Kelola / Reset
             </button>
@@ -565,7 +849,7 @@ export default function App() {
         )}
 
         {/* Main Workspace */}
-        <main className="flex-1 p-3.5 sm:p-5 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-5 max-w-[1640px] w-full mx-auto">
           {activeCenter === 'executive' && (
             <ExecutiveIntelligenceCenter
               entityId={entityId}
@@ -574,6 +858,7 @@ export default function App() {
               currency={currency}
               usdRate={usdRate}
               onNavigate={navigateTo}
+              onRefreshContext={refreshContext}
             />
           )}
           {activeCenter === 'data-input' && (
@@ -668,6 +953,8 @@ export default function App() {
               role={role}
               darkMode={darkMode}
               onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+              density={density}
+              onChangeDensity={setDensity}
               onLockNow={handleLockApp}
               onSettingsUpdated={fetchAuthStatus}
               onApplyDefaults={({ currency: nextCurrency, role: nextRole }) => {
@@ -678,6 +965,22 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* Native <dialog> Executive Command Palette (Ctrl+K) */}
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        navItems={flatCommandItems}
+        onNavigate={navigateTo}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        currency={currency}
+        onChangeCurrency={setCurrency}
+        density={density}
+        onChangeDensity={setDensity}
+        pinEnabled={Boolean(authStatus?.pinEnabled)}
+        onLockNow={handleLockApp}
+      />
     </div>
   );
 }

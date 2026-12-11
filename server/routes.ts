@@ -312,7 +312,11 @@ apiRouter.get('/executive/overview', (req: Request, res: Response) => {
   res.json({
     kpis: {
       revenue: fin.summary.revenue,
+      cogs: fin.summary.cogs,
       grossProfit: fin.summary.grossProfit,
+      grossMarginPct: fin.summary.grossMarginPct,
+      operatingExpenses: fin.summary.operatingExpenses,
+      taxExpense: fin.summary.taxExpense,
       netProfit: fin.summary.netProfit,
       netMarginPct: fin.summary.netMarginPct,
       workingCapital: fin.summary.workingCapital,
