@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { ArrowRight, Download, Layers, Workflow, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Download, GitBranch, Layers, Workflow, ExternalLink, ShieldCheck } from 'lucide-react';
 import { CenterId } from '../../types/eios';
 import { PageHeader, Panel, StatusLabel } from '../ui/SharedPrimitives';
+import { LogicalFlowDiagramView } from './LogicalFlowDiagramView';
 
 interface Props {
   onNavigate: (center: CenterId) => void;
@@ -235,7 +236,7 @@ function downloadSvgElement(svgEl: SVGSVGElement | null, filename: string) {
 }
 
 export function FrameworkAndWorkflowsView({ onNavigate }: Props) {
-  const [activeTab, setActiveTab] = useState<'framework' | 'workflows'>('framework');
+  const [activeTab, setActiveTab] = useState<'logical-flow' | 'framework' | 'workflows'>('logical-flow');
   const [selectedWfId, setSelectedWfId] = useState<string>('exec-loop');
   const [selectedStepIdx, setSelectedStepIdx] = useState<number>(0);
 
@@ -264,38 +265,66 @@ export function FrameworkAndWorkflowsView({ onNavigate }: Props) {
   return (
     <div className="space-y-4">
       <PageHeader
-        domainLabel="System Blueprint · Architecture & Workflows"
-        title="Enterprise Framework & Workflows"
-        subtitle="Arsitektur berlapis Ontology-First EIOS dan diagram alur proses end-to-end."
+        domainLabel="System Blueprint · Logical Thinking Flow & Workflows"
+        title="Logical Flow, Arsitektur & Workflows"
+        subtitle="Peta alur berpikir logis aplikasi dari awal hingga keputusan eksekutif, arsitektur ontologi, dan 8 workflow lintas domain."
         actions={
-          <div className="flex items-center gap-1 p-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800">
+          <div
+            role="tablist"
+            aria-label="Mode Blueprint dan Logical Flow"
+            className="inline-flex items-center gap-1 p-1 rounded-lg border"
+            style={{ backgroundColor: 'var(--surface-card)', borderColor: 'var(--border-default)' }}
+          >
             <button
-              onClick={() => setActiveTab('framework')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                activeTab === 'framework'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'logical-flow'}
+              onClick={() => setActiveTab('logical-flow')}
+              className="eios-focus inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap"
+              style={{
+                backgroundColor: activeTab === 'logical-flow' ? 'var(--brand-primary)' : 'transparent',
+                color: activeTab === 'logical-flow' ? '#FFFFFF' : 'var(--text-secondary)',
+              }}
             >
-              <Layers className="w-3.5 h-3.5" />
+              <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+              Logical Flow
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'framework'}
+              onClick={() => setActiveTab('framework')}
+              className="eios-focus inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap"
+              style={{
+                backgroundColor: activeTab === 'framework' ? 'var(--brand-primary)' : 'transparent',
+                color: activeTab === 'framework' ? '#FFFFFF' : 'var(--text-secondary)',
+              }}
+            >
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
               Arsitektur
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'workflows'}
               onClick={() => setActiveTab('workflows')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                activeTab === 'workflows'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
+              className="eios-focus inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap"
+              style={{
+                backgroundColor: activeTab === 'workflows' ? 'var(--brand-primary)' : 'transparent',
+                color: activeTab === 'workflows' ? '#FFFFFF' : 'var(--text-secondary)',
+              }}
             >
-              <Workflow className="w-3.5 h-3.5" />
+              <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
               8 Workflows
             </button>
           </div>
         }
       />
 
-      {/* Visual Reference Renders */}
+      {activeTab === 'logical-flow' && <LogicalFlowDiagramView onNavigate={onNavigate} />}
+
+      {/* Visual Reference Renders (shown on Arsitektur & Workflows tabs) */}
+      {activeTab !== 'logical-flow' && (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-900 overflow-hidden">
           <div className="relative aspect-video bg-gradient-to-br from-slate-900 via-sky-950 to-slate-950">
@@ -337,6 +366,7 @@ export function FrameworkAndWorkflowsView({ onNavigate }: Props) {
           </div>
         </div>
       </div>
+      )}
 
       {activeTab === 'framework' && (
         <div className="space-y-4">
