@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { createServer as createViteServer } from 'vite';
 import { db, initDatabaseSchema } from './server/db.ts';
 import { seedSystemMetadata } from './server/seed.ts';
 import { seedEconomicMetadata } from './server/seedEconomic.ts';
@@ -15,10 +14,12 @@ import { seedResearchCopilotMetadata } from './server/seedResearchCopilot.ts';
 import { seedKnowledgeCenterMetadata } from './server/seedKnowledgeCenter.ts';
 import { seedDemographicRegionalMetadata } from './server/seedDemographicRegional.ts';
 import { seedInvestmentDecisionMetadata } from './server/seedInvestmentDecision.ts';
+import { initPinAuthDefaults } from './server/services/pinAuthService.ts';
 import { apiRouter } from './server/routes.ts';
 
 async function startServer() {
   initDatabaseSchema();
+  initPinAuthDefaults({ clearSessionsOnBoot: true });
   seedSystemMetadata();
   seedEconomicMetadata();
   seedTransmissionMetadata();
@@ -48,6 +49,8 @@ async function startServer() {
   const distDir = path.resolve(process.cwd(), 'dist');
 
   if (!isProd || !fs.existsSync(distDir)) {
+    const vitePkg = 'vite';
+    const { createServer: createViteServer } = await import(vitePkg);
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

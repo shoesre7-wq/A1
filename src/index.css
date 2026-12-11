@@ -47,3 +47,30 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Accessible visually-hidden utility (keeps element in accessibility tree) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Post-interaction form validation feedback via native :user-invalid */
+input.eios-field:user-invalid,
+select.eios-field:user-invalid {
+  border-color: rgb(225 29 72);
+}
+
+input.eios-field:focus-visible,
+select.eios-field:focus-visible,
+button.eios-focus:focus-visible {
+  outline: 2px solid rgb(14 165 233);
+  outline-offset: 2px;
+}
+

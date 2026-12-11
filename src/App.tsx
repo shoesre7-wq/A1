@@ -16,10 +16,12 @@ import {
   GitBranch,
   Globe2,
   Grid3x3,
+  KeyRound,
   Landmark,
   Layers,
   LineChart,
   Link2,
+  Lock,
   Menu,
   Moon,
   Network,
@@ -27,6 +29,7 @@ import {
   Receipt,
   Scale,
   Search,
+  Settings,
   ShieldAlert,
   ShoppingCart,
   Sparkles,
@@ -35,8 +38,10 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import { apiRequest } from './lib/api';
-import { CenterId, GlobalContextData, PERSONA_ROLES, PersonaRole } from './types/eios';
+import { apiRequest, setAuthLockedListener } from './lib/api';
+import { AuthStatusData, CenterId, GlobalContextData, PERSONA_ROLES, PersonaRole } from './types/eios';
+import { PinLoginScreen } from './components/auth/PinLoginScreen';
+import { AppSettingsCenter } from './components/centers/AppSettingsCenter';
 import { ExecutiveIntelligenceCenter } from './components/centers/ExecutiveIntelligenceCenter';
 import { OntologyGraphExplorer } from './components/centers/OntologyGraphExplorer';
 import { AiExecutiveAnalyst } from './components/centers/AiExecutiveAnalyst';
@@ -125,6 +130,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'calculations', label: 'Rules & Calc', icon: Calculator },
       { id: 'workflows', label: 'Approvals (SoD)', icon: CheckSquare },
       { id: 'audit', label: 'Audit Trail', icon: Scale },
+      { id: 'settings', label: 'Pengaturan Aplikasi', icon: Settings },
     ],
   },
 ];
@@ -143,6 +149,10 @@ export default function App() {
     return true;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [authStatus, setAuthStatus] = useState<AuthStatusData | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [defaultsApplied, setDefaultsApplied] = useState(false);
 
   const [contextData, setContextData] = useState<GlobalContextData>({
     entities: [],
@@ -168,20 +178,114 @@ export default function App() {
     }
   }, [darkMode]);
 
+  const fetchAuthStatus = useCallback(async () => {
+    try {
+      const status = await apiRequest<AuthStatusData>('/auth/status', {
+        suppressAuthRedirect: true,
+      });
+      setAuthStatus(status);
+      if (!defaultsApplied) {
+        if (status.defaultCurrency === 'USD' || status.defaultCurrency === 'IDR') {
+          setCurrency(status.defaultCurrency);
+        }
+        if (PERSONA_ROLES.includes(status.defaultRole as PersonaRole)) {
+          setRole(status.defaultRole as PersonaRole);
+        }
+        setDefaultsApplied(true);
+      }
+    } catch {
+      setAuthStatus({
+        pinEnabled: false,
+        authenticated: true,
+        isDefaultPin: false,
+        pinLength: 6,
+        autoLockMinutes: 0,
+        maxFailedAttempts: 5,
+        lockRemainingSeconds: 0,
+        appTitle: 'EIOS Platform',
+        appSubtitle: 'Enterprise Intelligence OS',
+        defaultCurrency: 'IDR',
+        defaultRole: 'CFO',
+        desktopMode: false,
+      });
+    } finally {
+      setAuthChecked(true);
+    }
+  }, [defaultsApplied]);
+
+  useEffect(() => {
+    fetchAuthStatus();
+  }, [fetchAuthStatus]);
+
+  useEffect(() => {
+    setAuthLockedListener(() => {
+      setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
+    });
+    return () => setAuthLockedListener(null);
+  }, []);
+
+  const isUnlocked = Boolean(authStatus && (!authStatus.pinEnabled || authStatus.authenticated));
+
+  const handleLockApp = useCallback(async () => {
+    try {
+      await apiRequest('/auth/logout', {
+        method: 'POST',
+        role,
+        suppressAuthRedirect: true,
+      });
+    } catch {
+      // Force local lock even if request fails
+    }
+    setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
+  }, [role]);
+
+  // Client-side inactivity auto-lock timer
+  useEffect(() => {
+    if (!authStatus?.pinEnabled || !authStatus.authenticated || !authStatus.autoLockMinutes) {
+      return;
+    }
+    const timeoutMs = authStatus.autoLockMinutes * 60_000;
+    let timer = window.setTimeout(() => {
+      handleLockApp();
+    }, timeoutMs);
+
+    const resetTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        handleLockApp();
+      }, timeoutMs);
+    };
+
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll'];
+    for (const evt of events) {
+      window.addEventListener(evt, resetTimer, { passive: true });
+    }
+    return () => {
+      window.clearTimeout(timer);
+      for (const evt of events) {
+        window.removeEventListener(evt, resetTimer);
+      }
+    };
+  }, [authStatus?.pinEnabled, authStatus?.authenticated, authStatus?.autoLockMinutes, handleLockApp]);
+
   const refreshContext = useCallback(async () => {
+    if (!isUnlocked) return;
     try {
       const res = await apiRequest<GlobalContextData>('/context', { role });
       setContextData(res);
     } catch {
       // Ignore context fetch errors on initial mount
     }
-  }, [role]);
+  }, [role, isUnlocked]);
 
   useEffect(() => {
-    refreshContext();
-  }, [refreshContext]);
+    if (isUnlocked) {
+      refreshContext();
+    }
+  }, [refreshContext, isUnlocked]);
 
   useEffect(() => {
+    if (!isUnlocked) return;
     const q = searchQuery.trim();
     if (q.length < 2) {
       setSearchResults([]);
@@ -193,7 +297,28 @@ export default function App() {
         .catch(() => setSearchResults([]));
     }, 180);
     return () => clearTimeout(timer);
-  }, [searchQuery, role]);
+  }, [searchQuery, role, isUnlocked]);
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#090E1A] text-slate-600 dark:text-slate-300 text-xs">
+        Memeriksa status keamanan aplikasi...
+      </div>
+    );
+  }
+
+  if (authStatus && authStatus.pinEnabled && !authStatus.authenticated) {
+    return (
+      <PinLoginScreen
+        authStatus={authStatus}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        onUnlocked={async () => {
+          await fetchAuthStatus();
+        }}
+      />
+    );
+  }
 
   const usdRate = contextData.exchangeRates.find((r) => r.from_currency === 'USD')?.rate ?? 15850;
 
@@ -212,7 +337,7 @@ export default function App() {
         </div>
         <div className="min-w-0">
           <div className="text-xs font-bold tracking-tight text-slate-900 dark:text-slate-50 truncate">
-            EIOS Platform
+            {authStatus?.appTitle || 'EIOS Platform'}
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
             {contextData.entities.find((e) => e.entity_type === 'HOLDING')?.name ||
@@ -362,6 +487,7 @@ export default function App() {
             </select>
 
             <button
+              type="button"
               onClick={() => setDarkMode(!darkMode)}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
               aria-label={darkMode ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
@@ -369,8 +495,55 @@ export default function App() {
               {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-700" />}
               <span className="hidden sm:inline">{darkMode ? 'Light' : 'Dark'}</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => navigateTo('settings')}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition-colors ${
+                activeCenter === 'settings'
+                  ? 'border-sky-500/50 bg-sky-600/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+              aria-label="Pengaturan Aplikasi & PIN"
+              title="Pengaturan Aplikasi & PIN"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Pengaturan</span>
+            </button>
+
+            {authStatus?.pinEnabled && (
+              <button
+                type="button"
+                onClick={handleLockApp}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-500/30 whitespace-nowrap transition-colors"
+                aria-label="Kunci Aplikasi (PIN)"
+                title="Kunci Aplikasi (PIN)"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Kunci</span>
+              </button>
+            )}
           </div>
         </header>
+
+        {/* Default PIN Reminder Notice (shown only while factory default PIN is active) */}
+        {authStatus?.pinEnabled && authStatus.isDefaultPin && activeCenter !== 'settings' && (
+          <div className="bg-sky-500/10 border-b border-sky-500/25 px-4 py-1 flex items-center justify-between gap-2 text-[11px] text-sky-900 dark:text-sky-200">
+            <div className="flex items-center gap-1.5 truncate">
+              <KeyRound className="w-3 h-3 shrink-0 text-sky-600 dark:text-sky-400" />
+              <span>
+                PIN login masih menggunakan kode bawaan (<code className="font-mono font-semibold">123456</code>).
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo('settings')}
+              className="text-[11px] font-semibold underline hover:opacity-80 whitespace-nowrap shrink-0"
+            >
+              Ubah PIN di Pengaturan
+            </button>
+          </div>
+        )}
 
         {/* Conditional Synthetic Data Isolation Notice (hidden when workspace is clean) */}
         {(contextData.syntheticRecordCount || 0) > 0 && (
@@ -489,6 +662,19 @@ export default function App() {
             activeCenter === 'workflows' ||
             activeCenter === 'audit') && (
             <PlatformGovernanceView role={role} currency={currency} usdRate={usdRate} mode={activeCenter} />
+          )}
+          {activeCenter === 'settings' && (
+            <AppSettingsCenter
+              role={role}
+              darkMode={darkMode}
+              onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+              onLockNow={handleLockApp}
+              onSettingsUpdated={fetchAuthStatus}
+              onApplyDefaults={({ currency: nextCurrency, role: nextRole }) => {
+                if (nextCurrency) setCurrency(nextCurrency);
+                if (nextRole) setRole(nextRole);
+              }}
+            />
           )}
         </main>
       </div>

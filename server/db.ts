@@ -1,4 +1,4 @@
-import { DatabaseSync } from 'node:sqlite';
+import { createRequire } from 'node:module';
 import { runEconomicMigrations } from './migrations/economicMigration.ts';
 import { runTransmissionMigrations } from './migrations/transmissionMigration.ts';
 import { runScenarioLabMigrations } from './migrations/scenarioLabMigration.ts';
@@ -11,16 +11,77 @@ import { runInvestmentDecisionMigrations } from './migrations/investmentDecision
 import fs from 'node:fs';
 import path from 'node:path';
 
-const dbDir = path.resolve(process.cwd(), 'database');
+export interface SqlStatementLike {
+  get: (...params: any[]) => any;
+  all: (...params: any[]) => any[];
+  run: (...params: any[]) => { changes: number | bigint; lastInsertRowid: number | bigint };
+}
+
+export interface SqlDatabaseLike {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => SqlStatementLike;
+  close: () => void;
+}
+
+const isBunRuntime = typeof (globalThis as any).Bun !== 'undefined';
+const runtimeRequire = createRequire(import.meta.url);
+
+function normalizeSqlParam(value: any): any {
+  return value === undefined ? null : value;
+}
+
+function createSqliteConnection(filePath: string): SqlDatabaseLike {
+  if (isBunRuntime) {
+    const bunSqliteModule = ['bun', 'sqlite'].join(':');
+    const { Database } = runtimeRequire(bunSqliteModule);
+    const rawDb = new Database(filePath, { create: true });
+    return {
+      exec(sql: string) {
+        rawDb.exec(sql);
+      },
+      prepare(sql: string): SqlStatementLike {
+        const stmt = rawDb.prepare(sql);
+        return {
+          get(...params: any[]) {
+            const res = stmt.get(...params.map(normalizeSqlParam));
+            return res === null ? undefined : res;
+          },
+          all(...params: any[]) {
+            return stmt.all(...params.map(normalizeSqlParam));
+          },
+          run(...params: any[]) {
+            const res = stmt.run(...params.map(normalizeSqlParam));
+            return {
+              changes: res?.changes ?? 0,
+              lastInsertRowid: res?.lastInsertRowid ?? 0,
+            };
+          },
+        };
+      },
+      close() {
+        rawDb.close();
+      },
+    };
+  }
+
+  const nodeSqliteModule = ['node', 'sqlite'].join(':');
+  const { DatabaseSync } = runtimeRequire(nodeSqliteModule);
+  return new DatabaseSync(filePath) as SqlDatabaseLike;
+}
+
+const dataBaseDir = process.env.EIOS_DATA_DIR
+  ? path.resolve(process.env.EIOS_DATA_DIR)
+  : process.cwd();
+const dbDir = path.join(dataBaseDir, 'database');
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
 
-const dbPath = path.join(dbDir, 'eios.db');
+export const dbPath = path.join(dbDir, 'eios.db');
 
-function openResilientDatabase(): DatabaseSync {
+function openResilientDatabase(): SqlDatabaseLike {
   const tryInit = () => {
-    const conn = new DatabaseSync(dbPath);
+    const conn = createSqliteConnection(dbPath);
     conn.exec(`PRAGMA journal_mode = WAL;`);
     conn.exec(`PRAGMA synchronous = NORMAL;`);
     conn.exec(`PRAGMA foreign_keys = ON;`);
@@ -59,7 +120,7 @@ function openResilientDatabase(): DatabaseSync {
   }
 }
 
-export const db = openResilientDatabase();
+export const db: SqlDatabaseLike = openResilientDatabase();
 
 export function initDatabaseSchema() {
   db.exec(`
@@ -67,6 +128,20 @@ export function initDatabaseSchema() {
     CREATE TABLE IF NOT EXISTS workspace_meta (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
+    );
+
+    -- APPLICATION SETTINGS & PIN SECURITY
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS auth_sessions (
+      token_hash TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL,
+      last_active_at TEXT NOT NULL,
+      user_agent TEXT
     );
 
     -- ORGANIZATION & MASTER DATA

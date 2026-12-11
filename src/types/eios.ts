@@ -31,7 +31,50 @@ export type CenterId =
   | 'data-foundation'
   | 'calculations'
   | 'workflows'
-  | 'audit';
+  | 'audit'
+  | 'settings';
+
+export interface AuthStatusData {
+  pinEnabled: boolean;
+  authenticated: boolean;
+  isDefaultPin: boolean;
+  pinLength: number;
+  autoLockMinutes: number;
+  maxFailedAttempts: number;
+  lockRemainingSeconds: number;
+  appTitle: string;
+  appSubtitle: string;
+  defaultCurrency: 'IDR' | 'USD';
+  defaultRole: string;
+  desktopMode: boolean;
+}
+
+export interface AppSettingsResponse {
+  settings: {
+    pinEnabled: boolean;
+    hasPinConfigured: boolean;
+    isDefaultPin: boolean;
+    pinLength: number;
+    autoLockMinutes: number;
+    maxFailedAttempts: number;
+    appTitle: string;
+    appSubtitle: string;
+    defaultCurrency: 'IDR' | 'USD';
+    defaultRole: string;
+    pinUpdatedAt: string | null;
+  };
+  security: {
+    activeSessions: number;
+    lockoutSeconds: number;
+  };
+  runtime: {
+    engine: string;
+    desktopMode: boolean;
+    platform: string;
+    dbPath: string;
+    geminiConfigured: boolean;
+  };
+}
 
 export type PersonaRole =
   | 'CEO'

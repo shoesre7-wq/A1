@@ -41,6 +41,8 @@ import { researchCopilotRouter } from './routes/researchCopilotRoutes.ts';
 import { knowledgeCenterRouter } from './routes/knowledgeCenterRoutes.ts';
 import { demographicRegionalRouter } from './routes/demographicRegionalRoutes.ts';
 import { investmentDecisionRouter } from './routes/investmentDecisionRoutes.ts';
+import { authPublicRouter, settingsRouter } from './routes/authRoutes.ts';
+import { requirePinAuth } from './services/pinAuthService.ts';
 import {
   createRateLimiter,
   requireAdminRole,
@@ -51,6 +53,15 @@ import {
 
 export const apiRouter = Router();
 const aiAskLimiter = createRateLimiter('ai-executive-ask', 15, 60_000);
+
+// Public PIN authentication endpoints (accessible while locked)
+apiRouter.use('/auth', authPublicRouter);
+
+// Enforce PIN authentication for all protected API endpoints when PIN lock is enabled
+apiRouter.use(requirePinAuth);
+
+// Protected application & PIN settings endpoints
+apiRouter.use('/settings', settingsRouter);
 
 apiRouter.use('/economic', economicRouter);
 apiRouter.use('/transmission', transmissionRouter);

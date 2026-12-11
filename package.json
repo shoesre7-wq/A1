@@ -7,8 +7,11 @@
     "dev": "tsx server.ts",
     "start": "tsx server.ts",
     "build": "vite build",
+    "build:exe": "bun scripts/build-exe.ts --target=windows",
+    "build:exe:console": "bun scripts/build-exe.ts --target=windows --console",
+    "build:linux": "bun scripts/build-exe.ts --target=linux",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist server.js release",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
