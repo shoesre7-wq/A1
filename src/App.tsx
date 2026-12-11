@@ -126,7 +126,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Governance, Flow & System',
     items: [
-      { id: 'blueprint', label: 'Logical Flow & Blueprint', icon: Workflow },
+      { id: 'blueprint', label: 'Alur Logis & Panduan', icon: Workflow },
       { id: 'workflows', label: 'Governance, Rules & Audit', icon: CheckSquare },
       { id: 'settings', label: 'Pengaturan, PIN & Tokens', icon: Settings },
     ],

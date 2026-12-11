@@ -199,7 +199,7 @@ export function ExecutiveIntelligenceCenter({
               }}
             >
               <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
-              Blueprint
+              Alur &amp; Panduan
             </button>
             <button
               type="button"
