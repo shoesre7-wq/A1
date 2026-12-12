@@ -15,7 +15,7 @@ import {
   ShieldOff,
   Sliders,
 } from 'lucide-react';
-import { apiRequest } from '../../lib/api';
+import { apiRequest, setSessionToken } from '../../lib/api';
 import { AppSettingsResponse, PERSONA_ROLES, PersonaRole } from '../../types/eios';
 import { DESIGN_TOKENS, FINANCIAL_CHART_PALETTE, UiDensity } from '../../design/tokens';
 import { FeedbackBanner, KpiCard, LoadingState, PageHeader, Panel, StatusLabel } from '../ui/SharedPrimitives';
@@ -140,11 +140,14 @@ export function AppSettingsCenter({
 
     setToggleSubmitting(true);
     try {
-      const res = await apiRequest<{ message: string }>('/settings/pin', {
+      const res = await apiRequest<{ message: string; sessionToken?: string }>('/settings/pin', {
         method: 'PUT',
         role,
         body: { action: 'toggle_pin', enabled: true },
       });
+      if (res?.sessionToken) {
+        setSessionToken(res.sessionToken);
+      }
       setDisablePromptOpen(false);
       setFeedback({ type: 'success', message: res.message });
       await loadSettings();
@@ -486,7 +489,7 @@ export function AppSettingsCenter({
                         minLength={4}
                         maxLength={8}
                         required
-                        autoComplete="current-password"
+                        autoComplete="one-time-code"
                         autoCorrect="off"
                         autoCapitalize="none"
                         spellCheck={false}
@@ -701,7 +704,7 @@ export function AppSettingsCenter({
                       minLength={4}
                       maxLength={8}
                       required
-                      autoComplete="current-password"
+                      autoComplete="one-time-code"
                       autoCorrect="off"
                       autoCapitalize="none"
                       spellCheck={false}
@@ -736,7 +739,7 @@ export function AppSettingsCenter({
                     minLength={4}
                     maxLength={8}
                     required
-                    autoComplete="new-password"
+                    autoComplete="one-time-code"
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
@@ -770,7 +773,7 @@ export function AppSettingsCenter({
                     minLength={4}
                     maxLength={8}
                     required
-                    autoComplete="new-password"
+                    autoComplete="one-time-code"
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}

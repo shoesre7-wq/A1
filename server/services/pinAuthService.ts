@@ -112,11 +112,19 @@ export function initPinAuthDefaults(options: { clearSessionsOnBoot?: boolean } =
   }
 }
 
+function getEnvAdminPin(): string | null {
+  const raw = process.env.EIOS_ADMIN_PIN?.trim();
+  if (!raw) return null;
+  const check = validatePinFormat(raw);
+  return check.valid ? check.pin : null;
+}
+
 export function getAppSettingsSnapshot(): AppSettingsSnapshot {
+  const envPin = getEnvAdminPin();
   const pinHashRow = getSetting('pin_hash');
-  const pinEnabled = (getSetting('pin_enabled')?.value ?? 'true') === 'true';
-  const isDefaultPin = (getSetting('pin_is_default')?.value ?? 'true') === 'true';
-  const pinLengthRaw = Number(getSetting('pin_length')?.value ?? '6');
+  const pinEnabled = envPin ? true : (getSetting('pin_enabled')?.value ?? 'true') === 'true';
+  const isDefaultPin = envPin ? false : (getSetting('pin_is_default')?.value ?? 'true') === 'true';
+  const pinLengthRaw = envPin ? envPin.length : Number(getSetting('pin_length')?.value ?? '6');
   const autoLockRaw = Number(getSetting('auto_lock_minutes')?.value ?? '15');
   const maxAttemptsRaw = Number(getSetting('max_failed_attempts')?.value ?? '5');
   const appTitle = getSetting('app_title')?.value || 'EIOS Platform';
@@ -126,7 +134,7 @@ export function getAppSettingsSnapshot(): AppSettingsSnapshot {
 
   return {
     pinEnabled,
-    hasPinConfigured: Boolean(pinHashRow?.value),
+    hasPinConfigured: Boolean(envPin || pinHashRow?.value),
     isDefaultPin,
     pinLength: Number.isFinite(pinLengthRaw) && pinLengthRaw >= 4 && pinLengthRaw <= 8 ? pinLengthRaw : 6,
     autoLockMinutes: ALLOWED_TIMEOUTS.has(autoLockRaw) ? autoLockRaw : 15,
@@ -140,6 +148,12 @@ export function getAppSettingsSnapshot(): AppSettingsSnapshot {
 }
 
 export function verifyCurrentPin(pin: string): boolean {
+  const envPin = getEnvAdminPin();
+  if (envPin) {
+    const a = crypto.createHash('sha256').update(pin).digest();
+    const b = crypto.createHash('sha256').update(envPin).digest();
+    return crypto.timingSafeEqual(a, b);
+  }
   const hashRow = getSetting('pin_hash');
   if (!hashRow?.value) return false;
   return verifyPinHash(pin, hashRow.value);
@@ -213,35 +227,62 @@ function hashSessionToken(rawToken: string): string {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
-export function extractSessionToken(req: Request): string | null {
+export function extractSessionTokenWithSource(req: Request): {
+  token: string | null;
+  source: 'bearer' | 'header' | 'cookie' | null;
+} {
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const bearerToken = authHeader.slice(7).trim();
+    if (bearerToken.length >= 32) {
+      return { token: bearerToken, source: 'bearer' };
+    }
+  }
   const headerToken = req.headers['x-eios-session'];
   if (typeof headerToken === 'string' && headerToken.trim().length >= 32) {
-    return headerToken.trim();
+    return { token: headerToken.trim(), source: 'header' };
   }
   const cookieHeader = req.headers.cookie;
-  if (!cookieHeader) return null;
+  if (!cookieHeader) return { token: null, source: null };
   for (const part of cookieHeader.split(';')) {
     const [rawName, ...rest] = part.trim().split('=');
     if (rawName === SESSION_COOKIE_NAME) {
-      const val = decodeURIComponent(rest.join('=').trim());
-      if (val.length >= 32) return val;
+      try {
+        const val = decodeURIComponent(rest.join('=').trim());
+        if (val.length >= 32) return { token: val, source: 'cookie' };
+      } catch {
+        // Ignore malformed cookie encoding
+      }
     }
   }
-  return null;
+  return { token: null, source: null };
 }
 
-export function setSessionCookie(res: Response, token: string): void {
-  res.setHeader(
-    'Set-Cookie',
-    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/`
-  );
+export function extractSessionToken(req: Request): string | null {
+  return extractSessionTokenWithSource(req).token;
 }
 
-export function clearSessionCookie(res: Response): void {
-  res.setHeader(
-    'Set-Cookie',
-    `${SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`
-  );
+function isSecureRequest(req?: Request): boolean {
+  if (!req) return process.env.EIOS_DESKTOP_MODE !== '1' && process.env.NODE_ENV === 'production';
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  return Boolean(req.secure || forwardedProto === 'https');
+}
+
+export function setSessionCookie(res: Response, token: string, req?: Request): void {
+  const cookieAttrs = isSecureRequest(req)
+    ? 'HttpOnly; Secure; SameSite=None; Partitioned; Path=/'
+    : 'HttpOnly; SameSite=Lax; Path=/';
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; ${cookieAttrs}`);
+}
+
+export function clearSessionCookie(res: Response, req?: Request): void {
+  const cookieAttrs = isSecureRequest(req)
+    ? 'HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=0'
+    : 'HttpOnly; SameSite=Lax; Path=/; Max-Age=0';
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE_NAME}=; ${cookieAttrs}`);
 }
 
 export function createAuthSession(userAgent?: string): string {
@@ -354,14 +395,44 @@ export function clearFailedPinAttempts(clientKey: string): void {
   failedAttemptsByClient.delete(clientKey);
 }
 
+const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function passesCookieCsrfCheck(req: Request): boolean {
+  if (!STATE_CHANGING_METHODS.has(req.method.toUpperCase())) {
+    return true;
+  }
+  if (req.headers['x-requested-with'] || req.headers['x-eios-role']) {
+    return true;
+  }
+  const origin = req.headers.origin;
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  if (typeof origin === 'string' && host) {
+    try {
+      return new URL(origin).host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 export function requirePinAuth(req: Request, res: Response, next: NextFunction) {
   const settings = getAppSettingsSnapshot();
   if (!settings.pinEnabled) {
     return next();
   }
 
-  const token = extractSessionToken(req);
+  const { token, source } = extractSessionTokenWithSource(req);
   if (validateSessionToken(token, true)) {
+    if (source === 'cookie' && !passesCookieCsrfCheck(req)) {
+      return res.status(403).json({
+        error: 'Permintaan ditolak karena validasi asal sesi gagal.',
+        code: 'CSRF_CHECK_FAILED',
+      });
+    }
     return next();
   }
 

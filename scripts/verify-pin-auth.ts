@@ -1,18 +1,27 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import express from 'express';
-import { initDatabaseSchema } from '../server/db.ts';
-import { seedSystemMetadata } from '../server/seed.ts';
-import { initPinAuthDefaults, DEFAULT_INITIAL_PIN } from '../server/services/pinAuthService.ts';
-import { apiRouter } from '../server/routes.ts';
+
+// Isolate test database in a temporary directory so live database/eios.db is never mutated
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eios-pin-test-'));
+process.env.EIOS_DATA_DIR = tmpDir;
 
 async function runPinAuthTests() {
   console.log('Running EIOS PIN Authentication & Settings Verification Suite...');
+
+  const { db, initDatabaseSchema } = await import('../server/db.ts');
+  const { seedSystemMetadata } = await import('../server/seed.ts');
+  const { initPinAuthDefaults, DEFAULT_INITIAL_PIN } = await import('../server/services/pinAuthService.ts');
+  const { apiRouter } = await import('../server/routes.ts');
 
   initDatabaseSchema();
   initPinAuthDefaults({ clearSessionsOnBoot: true });
   seedSystemMetadata();
 
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json());
   app.use('/api/v1', apiRouter);
 
@@ -22,14 +31,29 @@ async function runPinAuthTests() {
   const baseUrl = `http://127.0.0.1:${port}/api/v1`;
 
   let sessionCookie = '';
+  let bearerToken = '';
 
   const req = async (
     route: string,
-    opts: { method?: string; body?: unknown; withAuth?: boolean } = {}
+    opts: {
+      method?: string;
+      body?: unknown;
+      withAuth?: boolean;
+      useBearer?: boolean;
+      extraHeaders?: Record<string, string>;
+    } = {}
   ) => {
-    const headers: Record<string, string> = { 'X-EIOS-Role': 'CFO' };
+    const headers: Record<string, string> = {
+      'X-EIOS-Role': 'CFO',
+      'X-Requested-With': 'XMLHttpRequest',
+      ...(opts.extraHeaders || {}),
+    };
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
-    if (opts.withAuth && sessionCookie) headers['Cookie'] = sessionCookie;
+    if (opts.useBearer && bearerToken) {
+      headers['Authorization'] = `Bearer ${bearerToken}`;
+    } else if (opts.withAuth && sessionCookie) {
+      headers['Cookie'] = sessionCookie;
+    }
     const res = await fetch(`${baseUrl}${route}`, {
       method: opts.method || 'GET',
       headers,
@@ -65,18 +89,32 @@ async function runPinAuthTests() {
     assert.equal(wrongPin.status, 401);
     assert.equal(wrongPin.json.code, 'INVALID_PIN');
 
-    // 5. Correct default PIN logs in and sets HttpOnly session cookie
+    // 5. Correct default PIN logs in, returns sessionToken, and sets iframe-safe HTTPS cookie
     const loginOk = await req('/auth/login', {
       method: 'POST',
       body: { pin: DEFAULT_INITIAL_PIN },
+      extraHeaders: { 'X-Forwarded-Proto': 'https' },
     });
     assert.equal(loginOk.status, 200);
     assert.equal(loginOk.json.authenticated, true);
+    assert.ok(loginOk.json.sessionToken && loginOk.json.sessionToken.length >= 32);
     assert.ok(loginOk.setCookie && loginOk.setCookie.includes('eios_session='));
     assert.ok(loginOk.setCookie.includes('HttpOnly'));
+    assert.ok(loginOk.setCookie.includes('Secure'));
+    assert.ok(loginOk.setCookie.includes('SameSite=None'));
+    assert.ok(loginOk.setCookie.includes('Partitioned'));
     sessionCookie = loginOk.setCookie.split(';')[0];
+    bearerToken = loginOk.json.sessionToken;
 
-    // 6. Authenticated request to /context and /settings succeeds
+    // 6a. Bearer token auth works even without cookies (cross-site iframe safe)
+    const bearerStatus = await req('/auth/status', { useBearer: true });
+    assert.equal(bearerStatus.status, 200);
+    assert.equal(bearerStatus.json.authenticated, true);
+
+    const bearerContext = await req('/context', { useBearer: true });
+    assert.equal(bearerContext.status, 200);
+
+    // 6b. Authenticated request via cookie to /context and /settings succeeds
     const authContext = await req('/context', { withAuth: true });
     assert.equal(authContext.status, 200);
     const settingsRes = await req('/settings', { withAuth: true });
@@ -87,14 +125,14 @@ async function runPinAuthTests() {
     // 7. Change PIN in Settings -> updates hash, clears isDefaultPin
     const changeBadCurrent = await req('/settings/pin', {
       method: 'PUT',
-      withAuth: true,
+      useBearer: true,
       body: { action: 'change_pin', currentPin: '000000', newPin: '482910', confirmPin: '482910' },
     });
     assert.equal(changeBadCurrent.status, 401);
 
     const changeOk = await req('/settings/pin', {
       method: 'PUT',
-      withAuth: true,
+      useBearer: true,
       body: {
         action: 'change_pin',
         currentPin: DEFAULT_INITIAL_PIN,
@@ -109,7 +147,7 @@ async function runPinAuthTests() {
     // 8. Update policy and general app settings
     const policyOk = await req('/settings/pin', {
       method: 'PUT',
-      withAuth: true,
+      useBearer: true,
       body: { action: 'update_policy', autoLockMinutes: 30, maxFailedAttempts: 3 },
     });
     assert.equal(policyOk.status, 200);
@@ -118,16 +156,16 @@ async function runPinAuthTests() {
 
     const appOk = await req('/settings/app', {
       method: 'PUT',
-      withAuth: true,
+      useBearer: true,
       body: { appTitle: 'PT EIOS Nusantara', appSubtitle: 'Executive Finance & Economic Suite', defaultCurrency: 'USD' },
     });
     assert.equal(appOk.status, 200);
     assert.equal(appOk.json.settings.appTitle, 'PT EIOS Nusantara');
 
     // 9. Logout revokes session -> 401 again
-    const logoutOk = await req('/auth/logout', { method: 'POST', withAuth: true });
+    const logoutOk = await req('/auth/logout', { method: 'POST', useBearer: true });
     assert.equal(logoutOk.status, 200);
-    const afterLogout = await req('/context', { withAuth: true });
+    const afterLogout = await req('/context', { useBearer: true });
     assert.equal(afterLogout.status, 401);
 
     // 10. Old default PIN no longer works; new custom PIN works
@@ -142,19 +180,20 @@ async function runPinAuthTests() {
       body: { pin: '482910' },
     });
     assert.equal(newPinOk.status, 200);
+    bearerToken = newPinOk.json.sessionToken;
     sessionCookie = newPinOk.setCookie!.split(';')[0];
 
-    // 11. Disabling PIN requires current PIN; once disabled, /context works without cookie
+    // 11. Disabling PIN requires current PIN; once disabled, /context works without token/cookie
     const disableWrong = await req('/settings/pin', {
       method: 'PUT',
-      withAuth: true,
+      useBearer: true,
       body: { action: 'toggle_pin', enabled: false, currentPin: '111111' },
     });
     assert.equal(disableWrong.status, 401);
 
     const disableOk = await req('/settings/pin', {
       method: 'PUT',
-      withAuth: true,
+      useBearer: true,
       body: { action: 'toggle_pin', enabled: false, currentPin: '482910' },
     });
     assert.equal(disableOk.status, 200);
@@ -163,18 +202,25 @@ async function runPinAuthTests() {
     const openContext = await req('/context', { withAuth: false });
     assert.equal(openContext.status, 200);
 
-    // 12. Re-enable PIN & restore clean default state for fresh dev DB
+    // 12. Re-enable PIN returns sessionToken smoothly
     const reEnableOk = await req('/settings/pin', {
       method: 'PUT',
-      withAuth: true,
+      useBearer: true,
       body: { action: 'toggle_pin', enabled: true },
     });
     assert.equal(reEnableOk.status, 200);
     assert.equal(reEnableOk.json.settings.pinEnabled, true);
+    assert.ok(reEnableOk.json.sessionToken);
 
     console.log('ALL EIOS PIN AUTHENTICATION & SETTINGS TESTS PASSED!');
   } finally {
     server.close();
+    try {
+      db.close();
+    } catch {
+      // ignore
+    }
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 

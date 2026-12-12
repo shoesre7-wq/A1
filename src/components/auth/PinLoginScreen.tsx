@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-react';
-import { apiRequest } from '../../lib/api';
+import { apiRequest, setSessionToken } from '../../lib/api';
 import { AuthStatusData } from '../../types/eios';
 
 interface PinLoginScreenProps {
@@ -104,11 +104,17 @@ export function PinLoginScreen({
     setSubmitting(true);
     setErrorMessage(null);
     try {
-      await apiRequest('/auth/login', {
+      const res = await apiRequest<{
+        authenticated: boolean;
+        sessionToken?: string;
+      }>('/auth/login', {
         method: 'POST',
         body: { pin },
         suppressAuthRedirect: true,
       });
+      if (res?.sessionToken) {
+        setSessionToken(res.sessionToken);
+      }
       setPin('');
       await onUnlocked();
     } catch (err: any) {
@@ -354,7 +360,7 @@ export function PinLoginScreen({
                       minLength={4}
                       maxLength={8}
                       required
-                      autoComplete="current-password"
+                      autoComplete="one-time-code"
                       autoCorrect="off"
                       autoCapitalize="none"
                       spellCheck={false}

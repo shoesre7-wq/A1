@@ -15,7 +15,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { apiRequest } from '../../lib/api';
+import { apiRequest, getSessionToken } from '../../lib/api';
 import { formatCurrency, GlobalContextData, PersonaRole } from '../../types/eios';
 import {
   EmptyState,
@@ -444,14 +444,33 @@ export function SyntheticDataCenter({
     }
   }
 
-  function handleExportDataset(dsId: string, format: 'csv' | 'json' | 'xls') {
+  async function handleExportDataset(dsId: string, format: 'csv' | 'json' | 'xls') {
     const url = `/api/v1/synthetic/datasets/${encodeURIComponent(dsId)}/export?format=${format}&table=${encodeURIComponent(exportTable)}&limit=${exportLimit}`;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = '';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    try {
+      const headers: Record<string, string> = {
+        'X-EIOS-Role': role,
+        'X-Requested-With': 'XMLHttpRequest',
+      };
+      const token = getSessionToken();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const res = await fetch(url, { headers, credentials: 'same-origin' });
+      if (!res.ok) {
+        throw new Error(`Export gagal (${res.status})`);
+      }
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = `eios_${exportTable}_${dsId}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err?.message || 'Gagal mengekspor dataset.' });
+    }
   }
 
   async function handleImportJsonFile(e: React.ChangeEvent<HTMLInputElement>) {

@@ -121,7 +121,7 @@ authPublicRouter.post('/login', pinLoginLimiter, (req: Request, res: Response) =
 
   clearFailedPinAttempts(clientKey);
   const token = createAuthSession(String(req.headers['user-agent'] || ''));
-  setSessionCookie(res, token);
+  setSessionCookie(res, token, req);
 
   try {
     writeAuditLog({
@@ -148,7 +148,7 @@ authPublicRouter.post('/logout', (req: Request, res: Response) => {
   const token = extractSessionToken(req);
   const actorRole = resolveValidatedRole(req).role;
   revokeSessionToken(token);
-  clearSessionCookie(res);
+  clearSessionCookie(res, req);
 
   try {
     writeAuditLog({
@@ -273,7 +273,7 @@ settingsRouter.put('/pin', (req: Request, res: Response) => {
         let token = extractSessionToken(req);
         if (!validateSessionToken(token, false)) {
           token = createAuthSession(String(req.headers['user-agent'] || ''));
-          setSessionCookie(res, token);
+          setSessionCookie(res, token, req);
         }
 
         writeAuditLog({
@@ -287,6 +287,7 @@ settingsRouter.put('/pin', (req: Request, res: Response) => {
         return res.json({
           message: 'Kunci PIN login berhasil diaktifkan.',
           settings: getAppSettingsSnapshot(),
+          sessionToken: token || undefined,
         });
       }
 

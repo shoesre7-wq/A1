@@ -1,9 +1,18 @@
 type AuthLockedListener = () => void;
 
 let authLockedListener: AuthLockedListener | null = null;
+let memorySessionToken: string | null = null;
 
 export function setAuthLockedListener(listener: AuthLockedListener | null) {
   authLockedListener = listener;
+}
+
+export function setSessionToken(token: string | null) {
+  memorySessionToken = token && token.trim().length >= 32 ? token.trim() : null;
+}
+
+export function getSessionToken(): string | null {
+  return memorySessionToken;
 }
 
 export async function apiRequest<T>(
@@ -18,7 +27,11 @@ export async function apiRequest<T>(
   const { method = 'GET', body, role = 'CFO', suppressAuthRedirect = false } = options;
   const headers: Record<string, string> = {
     'X-EIOS-Role': role,
+    'X-Requested-With': 'XMLHttpRequest',
   };
+  if (memorySessionToken) {
+    headers['Authorization'] = `Bearer ${memorySessionToken}`;
+  }
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
@@ -33,6 +46,7 @@ export async function apiRequest<T>(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && data?.code === 'PIN_REQUIRED' && !suppressAuthRedirect) {
+      memorySessionToken = null;
       authLockedListener?.();
     }
     const err = new Error(data.error || `Request failed (${res.status})`) as Error & {

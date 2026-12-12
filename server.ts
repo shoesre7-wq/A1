@@ -33,6 +33,7 @@ async function startServer() {
   seedInvestmentDecisionMetadata();
 
   const app = express();
+  app.set('trust proxy', 1);
   const PORT = Number(process.env.PORT || 3000);
 
   app.use(express.json({ limit: '15mb' }));

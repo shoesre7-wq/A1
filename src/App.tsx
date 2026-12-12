@@ -43,7 +43,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import { apiRequest, setAuthLockedListener } from './lib/api';
+import { apiRequest, setAuthLockedListener, setSessionToken } from './lib/api';
 import { runViewTransition } from './lib/topLayer';
 import { AuthStatusData, CenterId, GlobalContextData, PERSONA_ROLES, PersonaRole } from './types/eios';
 import { UiDensity } from './design/tokens';
@@ -344,6 +344,7 @@ export default function App() {
     } catch {
       // Force local lock even if request fails
     }
+    setSessionToken(null);
     setCommandOpen(false);
     setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
   }, [role]);
