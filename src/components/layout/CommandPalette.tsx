@@ -80,7 +80,7 @@ export function CommandPalette({
     }> = [
       {
         id: 'act-theme',
-        label: darkMode ? 'Ganti Tema ke Light (Alabaster Paper)' : 'Ganti Tema ke Dark (Carbon Vault)',
+        label: darkMode ? 'Ganti Tema ke Light (SAP Horizon Daylight)' : 'Ganti Tema ke Dark (SAP Horizon Evening)',
         meta: 'Tampilan',
         icon: darkMode ? Sun : Moon,
         run: () => onToggleDarkMode(),

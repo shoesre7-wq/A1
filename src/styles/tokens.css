@@ -1,113 +1,132 @@
 /* ==========================================================================
-   EIOS Institutional Financial & Business Design Tokens — v3.0
-   Aesthetic: Carbon Vault (Dark) & Swiss Alabaster Paper (Light)
-   Modern Web Platform Standards:
-     - color-scheme + light-dark() with pre-2024 fallback tokens
-     - Perceptual oklab gradient & color-mix() interpolation
-     - Layered elevation depth shadows & forced-colors / prefers-contrast
-     - Reactive density via data-density & @container style(--density)
+   EIOS Enterprise Financial Design Tokens — v4.0 (SAP Horizon Architecture)
+   Source Specification: DESIGN.md (VoltAgent/awesome-design-md · SAP)
+   Themes:
+     - Daylight (Default): Pure White Canvas (#ffffff), Quiet Chrome (#f5f6f7),
+       Neutral Band (#eaecee), Band Blue (#ebf8ff), SAP Blue (#0057d2),
+       Deep Blue (#0040b0), Institutional Navy (#022879), 5-Tier Ink Ladder
+     - Evening (Dark): Harmonized Deep Slate-Navy (#0f1621 / #151e2c / #1b2638)
+       with SAP Horizon Sky (#6bc0ff) & Bright SAP Blue (#4d9bff)
+   Geometry: Strict 4px (sm) / 8px (md controls) / 12px (lg dialogs & media)
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
 
-  /* Typography */
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  /* SAP-Aligned Variable Typography (350..700 weight axis + tabular mono) */
+  --font-display: "Inter", "Source Sans 3", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Source Sans 3", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Fluid WCAG-safe display type scale (max <= 2.5x min for 200% zoom) */
-  --text-page-title: clamp(1.25rem, 1.05rem + 0.65vw, 1.5625rem);
-  --text-kpi-value: clamp(1.0625rem, 0.96rem + 0.35vw, 1.3125rem);
+  /* Fluid WCAG-safe heading & KPI scale */
+  --text-page-title: clamp(1.3125rem, 1.12rem + 0.6vw, 1.625rem);
+  --text-kpi-value: clamp(1.125rem, 1rem + 0.35vw, 1.375rem);
 
-  /* Gradient interpolation space token (progressive enhancement fallback) */
+  /* Progressive gradient interpolation space */
   --in-oklab: ;
 
-  /* Easing tokens (inline spring linear() with ease-out fallback) */
-  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Crisp Enterprise Motion Curves */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-spring-fallback: ease-out;
-  --ease-spring: linear(
-    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
-    1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
-    1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
-    0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
-  );
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Raw Light / Dark Token Pairs (Alabaster Paper / Carbon Vault) */
-  --brand-primary-light: #1959c7;
-  --brand-primary-dark: #4c8df6;
-  --brand-primary-hover-light: #13459e;
-  --brand-primary-hover-dark: #3576e2;
-  --brand-gold-light: #a67214;
-  --brand-gold-dark: #e2ae46;
+  /* SAP Core Brand Palette (from DESIGN.md) */
+  --sap-blue: #0057d2;
+  --sap-blue-deep: #0040b0;
+  --sap-navy: #022879;
+  --sap-sky: #6bc0ff;
+  --sap-band-blue: #ebf8ff;
+  --sap-band-lavender: #f7f4ff;
 
-  --fin-profit-light: #047857;
-  --fin-profit-dark: #2dd4a0;
-  --fin-loss-light: #be123c;
+  /* Raw Light / Dark Token Pairs */
+  --brand-primary-light: #0057d2;
+  --brand-primary-dark: #4d9bff;
+  --brand-primary-hover-light: #0040b0;
+  --brand-primary-hover-dark: #2c82f6;
+  --brand-gold-light: #022879;
+  --brand-gold-dark: #6bc0ff;
+
+  /* Institutional Financial Semantics (WCAG AA compliant) */
+  --fin-profit-light: #0b7a4b;
+  --fin-profit-dark: #34d399;
+  --fin-loss-light: #c41e3a;
   --fin-loss-dark: #fb7185;
-  --fin-warning-light: #a16207;
-  --fin-warning-dark: #f6be42;
-  --fin-asset-light: #1959c7;
-  --fin-asset-dark: #60a5fa;
+  --fin-warning-light: #b76e00;
+  --fin-warning-dark: #fbbf24;
+  --fin-asset-light: #0057d2;
+  --fin-asset-dark: #6bc0ff;
   --fin-liability-light: #0f766e;
   --fin-liability-dark: #2dd4bf;
 
-  --surface-canvas-light: #f4f2ec;
-  --surface-canvas-dark: #090c11;
-  --surface-sidebar-light: #faf9f5;
-  --surface-sidebar-dark: #0d1118;
-  --surface-header-light: rgba(250, 249, 245, 0.88);
-  --surface-header-dark: rgba(13, 17, 24, 0.86);
+  /* SAP Flat-Band Surface System (Daylight / Evening) */
+  --surface-canvas-light: #ffffff;
+  --surface-canvas-dark: #0f1621;
+  --surface-sidebar-light: #ffffff;
+  --surface-sidebar-dark: #131c2a;
+  --surface-header-light: #f5f6f7;
+  --surface-header-dark: #151e2c;
   --surface-card-light: #ffffff;
-  --surface-card-dark: #121821;
-  --surface-elevated-light: #fdfcf9;
-  --surface-elevated-dark: #18202c;
-  --surface-subtle-light: #f6f4ee;
-  --surface-subtle-dark: #0f141d;
-  --surface-hover-light: #ece9e0;
-  --surface-hover-dark: #1b2432;
-  --surface-table-head-light: #f3f1ea;
-  --surface-table-head-dark: #0e131c;
-  --surface-zebra-light: rgba(20, 23, 31, 0.022);
+  --surface-card-dark: #172233;
+  --surface-elevated-light: #f5f6f7;
+  --surface-elevated-dark: #1d2a3f;
+  --surface-subtle-light: #f5f6f7;
+  --surface-subtle-dark: #121a27;
+  --surface-band-light: #eaecee;
+  --surface-band-dark: #192436;
+  --surface-band-blue-light: #ebf8ff;
+  --surface-band-blue-dark: rgba(0, 87, 210, 0.16);
+  --surface-hover-light: #f0f3f7;
+  --surface-hover-dark: #1f2d42;
+  --surface-table-head-light: #f5f6f7;
+  --surface-table-head-dark: #141d2b;
+  --surface-zebra-light: rgba(34, 53, 72, 0.022);
   --surface-zebra-dark: rgba(255, 255, 255, 0.02);
 
-  --border-hairline-light: rgba(28, 25, 23, 0.075);
-  --border-hairline-dark: rgba(203, 213, 225, 0.095);
-  --border-default-light: rgba(28, 25, 23, 0.13);
-  --border-default-dark: rgba(203, 213, 225, 0.155);
-  --border-strong-light: rgba(28, 25, 23, 0.24);
-  --border-strong-dark: rgba(203, 213, 225, 0.28);
+  /* SAP Structural Hairlines (derived from #475e75) */
+  --border-hairline-light: rgba(71, 94, 117, 0.14);
+  --border-hairline-dark: rgba(148, 163, 184, 0.14);
+  --border-default-light: rgba(71, 94, 117, 0.24);
+  --border-default-dark: rgba(148, 163, 184, 0.22);
+  --border-strong-light: #475e75;
+  --border-strong-dark: rgba(148, 163, 184, 0.42);
 
-  --text-primary-light: #13161f;
-  --text-primary-dark: #f2f5fa;
-  --text-secondary-light: #353c4c;
-  --text-secondary-dark: #c9d3e3;
-  --text-muted-light: #5c6475;
-  --text-muted-dark: #8c99af;
+  /* SAP 5-Tier Ink Ladder (True Black -> Slate Body -> Meta -> Nav Grey) */
+  --text-primary-light: #000000;
+  --text-primary-dark: #f4f7fb;
+  --text-lead-light: #3c3c3c;
+  --text-lead-dark: #dce5f2;
+  --text-secondary-light: #223548;
+  --text-secondary-dark: #c5d2e4;
+  --text-list-light: #354a5f;
+  --text-list-dark: #a9bbd1;
+  --text-muted-light: #475e75;
+  --text-muted-dark: #8ba0ba;
+  --text-nav-light: #545454;
+  --text-nav-dark: #a6b7cc;
 
-  /* High-contrast accessible scrollbar pairs (>= 3:1 thumb vs track) */
-  --scrollbar-track-light: #ece9e0;
-  --scrollbar-track-dark: #0c1017;
-  --scrollbar-thumb-light: #6e7687;
-  --scrollbar-thumb-dark: #5e6d84;
+  /* High-contrast accessible scrollbar pairs */
+  --scrollbar-track-light: #eaecee;
+  --scrollbar-track-dark: #0e141f;
+  --scrollbar-thumb-light: #475e75;
+  --scrollbar-thumb-dark: #4f6480;
 
-  /* Fallback Active Semantic Tokens (Default Light before .dark override) */
+  /* Active Semantic Tokens (Light Fallback) */
   --brand-primary: var(--brand-primary-light);
   --brand-primary-hover: var(--brand-primary-hover-light);
-  --brand-primary-soft: color-mix(in oklab, var(--brand-primary) 11%, transparent);
+  --brand-primary-soft: color-mix(in oklab, var(--brand-primary) 10%, transparent);
   --brand-gold: var(--brand-gold-light);
-  --brand-gold-soft: color-mix(in oklab, var(--brand-gold) 13%, transparent);
+  --brand-gold-soft: color-mix(in oklab, var(--brand-gold) 10%, transparent);
 
   --fin-profit: var(--fin-profit-light);
-  --fin-profit-bg: color-mix(in oklab, var(--fin-profit) 11%, transparent);
+  --fin-profit-bg: color-mix(in oklab, var(--fin-profit) 10%, transparent);
   --fin-loss: var(--fin-loss-light);
-  --fin-loss-bg: color-mix(in oklab, var(--fin-loss) 11%, transparent);
+  --fin-loss-bg: color-mix(in oklab, var(--fin-loss) 10%, transparent);
   --fin-warning: var(--fin-warning-light);
-  --fin-warning-bg: color-mix(in oklab, var(--fin-warning) 12%, transparent);
+  --fin-warning-bg: color-mix(in oklab, var(--fin-warning) 11%, transparent);
   --fin-asset: var(--fin-asset-light);
-  --fin-asset-bg: color-mix(in oklab, var(--fin-asset) 11%, transparent);
+  --fin-asset-bg: color-mix(in oklab, var(--fin-asset) 10%, transparent);
   --fin-liability: var(--fin-liability-light);
-  --fin-liability-bg: color-mix(in oklab, var(--fin-liability) 11%, transparent);
+  --fin-liability-bg: color-mix(in oklab, var(--fin-liability) 10%, transparent);
 
   --surface-canvas: var(--surface-canvas-light);
   --surface-sidebar: var(--surface-sidebar-light);
@@ -115,8 +134,10 @@
   --surface-card: var(--surface-card-light);
   --surface-elevated: var(--surface-elevated-light);
   --surface-subtle: var(--surface-subtle-light);
+  --surface-band: var(--surface-band-light);
+  --surface-band-blue: var(--surface-band-blue-light);
   --surface-hover: var(--surface-hover-light);
-  --surface-selected: color-mix(in oklab, var(--brand-primary) 10%, transparent);
+  --surface-selected: #ebf8ff;
   --surface-table-head: var(--surface-table-head-light);
   --surface-zebra: var(--surface-zebra-light);
 
@@ -126,45 +147,39 @@
   --border-focus: var(--brand-primary);
 
   --text-primary: var(--text-primary-light);
+  --text-lead: var(--text-lead-light);
   --text-secondary: var(--text-secondary-light);
+  --text-list: var(--text-list-light);
   --text-muted: var(--text-muted-light);
+  --text-nav: var(--text-nav-light);
 
   --scrollbar-track: var(--scrollbar-track-light);
   --scrollbar-thumb: var(--scrollbar-thumb-light);
 
-  /* Layered realistic depth shadows (Light — Warm Paper Elevation) */
-  --shadow-card:
-    0 1px 1px rgba(19, 22, 31, 0.03),
-    0 2px 6px rgba(19, 22, 31, 0.035),
-    0 10px 24px -10px rgba(19, 22, 31, 0.06);
-  --shadow-elevated:
-    0 2px 4px rgba(19, 22, 31, 0.05),
-    0 12px 28px -6px rgba(19, 22, 31, 0.12),
-    0 24px 48px -12px rgba(19, 22, 31, 0.1);
-  --shadow-kpi-hover:
-    0 2px 4px rgba(19, 22, 31, 0.05),
-    0 10px 22px -6px color-mix(in oklab, var(--brand-primary) 16%, rgba(19, 22, 31, 0.08));
-  --scroll-shadow-color: rgba(19, 22, 31, 0.14);
+  /* SAP Flat-First Depth: crisp hairlines with ultra-restrained hover elevation */
+  --shadow-card: 0 1px 2px rgba(34, 53, 72, 0.04);
+  --shadow-elevated: 0 12px 32px rgba(2, 40, 121, 0.12), 0 2px 6px rgba(34, 53, 72, 0.08);
+  --shadow-kpi-hover: 0 4px 12px rgba(0, 87, 210, 0.1), 0 1px 2px rgba(34, 53, 72, 0.06);
+  --scroll-shadow-color: rgba(34, 53, 72, 0.14);
 
-  /* Native browser UI accent */
   accent-color: var(--brand-primary);
 
-  /* Radius */
-  --radius-sm: 0.4375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
+  /* SAP Strict Corner Geometry (DESIGN.md: 4px sm / 8px md / 12px lg — NO pills) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
 
-  /* Default Reactive Density Tokens (comfortable) */
+  /* Reactive Density Tokens (comfortable — SAP 8px base grid) */
   --density: comfortable;
-  --space-panel-x: 1.1875rem;
-  --space-panel-y: 1.0625rem;
-  --space-panel-head-y: 0.8125rem;
-  --space-kpi-x: 1.0625rem;
-  --space-kpi-y: 0.9375rem;
+  --space-panel-x: 1.25rem;
+  --space-panel-y: 1rem;
+  --space-panel-head-y: 0.75rem;
+  --space-kpi-x: 1rem;
+  --space-kpi-y: 0.875rem;
   --space-cell-y: 0.5625rem;
   --space-cell-x: 0.75rem;
-  --space-section-gap: 1.0625rem;
+  --space-section-gap: 1rem;
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -173,7 +188,6 @@
   }
 }
 
-/* Explicit User Theme Override via color-scheme */
 html[data-theme="light"],
 html:not(.dark) {
   color-scheme: light;
@@ -183,7 +197,6 @@ html[data-theme="dark"],
 html.dark {
   color-scheme: dark;
 
-  /* Fallback assignments for browsers without light-dark() */
   --brand-primary: var(--brand-primary-dark);
   --brand-primary-hover: var(--brand-primary-hover-dark);
   --brand-primary-soft: color-mix(in oklab, var(--brand-primary-dark) 16%, transparent);
@@ -193,7 +206,7 @@ html.dark {
   --fin-profit: var(--fin-profit-dark);
   --fin-profit-bg: color-mix(in oklab, var(--fin-profit-dark) 14%, transparent);
   --fin-loss: var(--fin-loss-dark);
-  --fin-loss-bg: color-mix(in oklab, var(--fin-loss-dark) 15%, transparent);
+  --fin-loss-bg: color-mix(in oklab, var(--fin-loss-dark) 14%, transparent);
   --fin-warning: var(--fin-warning-dark);
   --fin-warning-bg: color-mix(in oklab, var(--fin-warning-dark) 15%, transparent);
   --fin-asset: var(--fin-asset-dark);
@@ -207,8 +220,10 @@ html.dark {
   --surface-card: var(--surface-card-dark);
   --surface-elevated: var(--surface-elevated-dark);
   --surface-subtle: var(--surface-subtle-dark);
+  --surface-band: var(--surface-band-dark);
+  --surface-band-blue: var(--surface-band-blue-dark);
   --surface-hover: var(--surface-hover-dark);
-  --surface-selected: color-mix(in oklab, var(--brand-primary-dark) 16%, transparent);
+  --surface-selected: rgba(77, 155, 255, 0.16);
   --surface-table-head: var(--surface-table-head-dark);
   --surface-zebra: var(--surface-zebra-dark);
 
@@ -218,29 +233,21 @@ html.dark {
   --border-focus: var(--brand-primary-dark);
 
   --text-primary: var(--text-primary-dark);
+  --text-lead: var(--text-lead-dark);
   --text-secondary: var(--text-secondary-dark);
+  --text-list: var(--text-list-dark);
   --text-muted: var(--text-muted-dark);
+  --text-nav: var(--text-nav-dark);
 
   --scrollbar-track: var(--scrollbar-track-dark);
   --scrollbar-thumb: var(--scrollbar-thumb-dark);
 
-  /* Layered specular top hairline + multi-layer dark ambient depth */
-  --shadow-card:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 8px 24px -8px rgba(0, 0, 0, 0.44);
-  --shadow-elevated:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 4px 12px rgba(0, 0, 0, 0.42),
-    0 20px 50px -10px rgba(0, 0, 0, 0.65);
-  --shadow-kpi-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.085),
-    0 4px 10px rgba(0, 0, 0, 0.36),
-    0 12px 28px -8px rgba(0, 0, 0, 0.54);
-  --scroll-shadow-color: rgba(0, 0, 0, 0.48);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 18px 42px rgba(0, 0, 0, 0.55);
+  --shadow-kpi-hover: 0 6px 16px rgba(0, 0, 0, 0.42);
+  --scroll-shadow-color: rgba(0, 0, 0, 0.45);
 }
 
-/* Native CSS light-dark() Resolution (Modern Web Platform Baseline) */
 @supports (color: light-dark(white, black)) {
   :root,
   html[data-theme="dark"],
@@ -263,6 +270,8 @@ html.dark {
     --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
     --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
     --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --surface-band: light-dark(var(--surface-band-light), var(--surface-band-dark));
+    --surface-band-blue: light-dark(var(--surface-band-blue-light), var(--surface-band-blue-dark));
     --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
     --surface-table-head: light-dark(var(--surface-table-head-light), var(--surface-table-head-dark));
     --surface-zebra: light-dark(var(--surface-zebra-light), var(--surface-zebra-dark));
@@ -273,27 +282,28 @@ html.dark {
     --border-focus: var(--brand-primary);
 
     --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-lead: light-dark(var(--text-lead-light), var(--text-lead-dark));
     --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-list: light-dark(var(--text-list-light), var(--text-list-dark));
     --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --text-nav: light-dark(var(--text-nav-light), var(--text-nav-dark));
 
     --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
     --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
   }
 }
 
-/* High Contrast User Preference Support */
 @media (prefers-contrast: more) {
   :root,
   html.dark,
   html:not(.dark) {
-    --border-hairline: color-mix(in oklab, var(--text-primary) 24%, transparent);
-    --border-default: color-mix(in oklab, var(--text-primary) 38%, transparent);
-    --border-strong: color-mix(in oklab, var(--text-primary) 62%, transparent);
+    --border-hairline: color-mix(in oklab, var(--text-primary) 26%, transparent);
+    --border-default: color-mix(in oklab, var(--text-primary) 42%, transparent);
+    --border-strong: color-mix(in oklab, var(--text-primary) 68%, transparent);
     --text-muted: var(--text-secondary);
   }
 }
 
-/* Windows High Contrast / Forced Colors Mode Support */
 @media (forced-colors: active) {
   :root,
   html.dark,
@@ -319,14 +329,14 @@ html.dark {
   }
 }
 
-/* Reactive Density Modes (Attribute Fallback + Modern @container style()) */
+/* Reactive Density Modes */
 :where([data-density="compact"]) {
   --density: compact;
   --space-panel-x: 0.875rem;
   --space-panel-y: 0.75rem;
   --space-panel-head-y: 0.5625rem;
-  --space-kpi-x: 0.8125rem;
-  --space-kpi-y: 0.6875rem;
+  --space-kpi-x: 0.75rem;
+  --space-kpi-y: 0.625rem;
   --space-cell-y: 0.375rem;
   --space-cell-x: 0.5625rem;
   --space-section-gap: 0.75rem;
@@ -337,8 +347,8 @@ html.dark {
   --space-panel-x: 1.5rem;
   --space-panel-y: 1.375rem;
   --space-panel-head-y: 1rem;
-  --space-kpi-x: 1.3125rem;
-  --space-kpi-y: 1.1875rem;
+  --space-kpi-x: 1.25rem;
+  --space-kpi-y: 1.125rem;
   --space-cell-y: 0.75rem;
   --space-cell-x: 0.9375rem;
   --space-section-gap: 1.375rem;
@@ -349,7 +359,7 @@ html.dark {
     padding: 0.75rem 0.875rem;
   }
   .eios-kpi-card {
-    padding: 0.6875rem 0.8125rem;
+    padding: 0.625rem 0.75rem;
   }
 }
 
@@ -358,6 +368,6 @@ html.dark {
     padding: 1.375rem 1.5rem;
   }
   .eios-kpi-card {
-    padding: 1.1875rem 1.3125rem;
+    padding: 1.125rem 1.25rem;
   }
 }

@@ -13,12 +13,16 @@ import {
 } from '../ui/SharedPrimitives';
 import { RadialGaugeEChart } from '../ui/ModernECharts';
 import {
+  CashFlowLiquidityAreaChart,
   ENTERPRISE_PALETTE,
+  EnterpriseArchitectureFlowDiagram,
   EnterpriseBarChart,
+  ExecutiveCapitalTreemapChart,
   FinancialHealthRadarChart,
   FinancialSankeyFlowChart,
   FinancialWaterfall,
   InteractiveBusinessFlowDiagram,
+  RiskExposureHeatmapMatrix,
   TrendLineChart,
 } from '../charts';
 
@@ -173,16 +177,27 @@ export function ExecutiveIntelligenceCenter({
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        domainLabel="Domain 10 · Executive Financial & Business Intelligence"
-        title="Executive Intelligence Center"
-        subtitle="Sintesis lintas 9 pusat keuangan & operasional: general ledger, biaya, anggaran, pengadaan, aset, sewa PSAK 116, kas, pajak & risiko."
-        actions={
-          <div className="flex flex-wrap items-center gap-1.5">
+      {/* Signature SAP Institutional Navy Executive Hero Band (#022879 -> #0040b0) */}
+      <section className="eios-navy-hero p-5 sm:p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6bc0ff]">
+              <span className="w-2 h-2 rounded-[2px] bg-[#6bc0ff]" aria-hidden="true" />
+              Domain 10 · SAP Horizon Executive Financial Command
+            </div>
+            <h1 className="font-display text-xl sm:text-2xl font-bold leading-tight text-white">
+              Executive Intelligence Center
+            </h1>
+            <p className="text-xs text-white/80 max-w-2xl leading-relaxed">
+              Sintesis konsolidasi lintas 9 pusat keuangan &amp; operasional: General Ledger, Cost ABC, Budget, Procurement, Aset, Sewa PSAK 116, Kas, Pajak ID &amp; Risiko.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('data-input')}
-              className="eios-btn eios-btn-profit eios-focus"
+              className="eios-focus inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-[8px] bg-white text-[#022879] hover:bg-[#ebf8ff] transition-colors whitespace-nowrap cursor-pointer"
             >
               <FilePlus2 className="w-3.5 h-3.5" aria-hidden="true" />
               Input Data
@@ -190,7 +205,7 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('blueprint')}
-              className="eios-btn eios-btn-secondary eios-focus"
+              className="eios-focus inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[8px] border border-white/25 bg-white/10 text-white hover:bg-white/20 transition-colors whitespace-nowrap cursor-pointer"
             >
               <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
               Alur &amp; Panduan
@@ -198,7 +213,7 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('graph')}
-              className="eios-btn eios-btn-secondary eios-focus"
+              className="eios-focus inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[8px] border border-white/25 bg-white/10 text-white hover:bg-white/20 transition-colors whitespace-nowrap cursor-pointer"
             >
               <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
               Graph
@@ -206,14 +221,14 @@ export function ExecutiveIntelligenceCenter({
             <button
               type="button"
               onClick={() => onNavigate('ai-analyst')}
-              className="eios-btn eios-btn-primary eios-focus"
+              className="eios-focus inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-[8px] bg-[#6bc0ff] text-[#022879] hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               Ask AI
             </button>
           </div>
-        }
-      />
+        </div>
+      </section>
 
       {feedback && (
         <FeedbackBanner type={feedback.type} message={feedback.message} onClose={() => setFeedback(null)} />
@@ -221,26 +236,14 @@ export function ExecutiveIntelligenceCenter({
 
       {(data?.entityScorecard || []).length === 0 && (data?.insights || []).length === 0 && (
         <div
-          className="relative overflow-hidden rounded-xl border px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3"
-          style={{
-            borderColor: 'color-mix(in oklab, var(--brand-primary) 30%, transparent)',
-            backgroundColor: 'var(--surface-card)',
-            boxShadow: 'var(--shadow-card)',
-          }}
+          className="rounded-[8px] border px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 eios-band-blue"
         >
-          <div
-            className="absolute inset-x-0 top-0 h-[2.5px]"
-            style={{
-              background: 'linear-gradient(to right var(--in-oklab), var(--brand-gold), var(--brand-primary))',
-            }}
-            aria-hidden="true"
-          />
           <div className="space-y-1">
-            <div className="text-xs font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
               Workspace Bersih — Siap untuk Data Perusahaan Anda atau Simulasi Template Enterprise
             </div>
-            <p className="text-[11.5px] max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
-              Muat data template multi-entitas (Holding &amp; Anak Usaha) dengan 1 klik untuk mengeksplorasi Sankey P&amp;L Flow, Financial Waterfall, dan Scorecard, atau input data perusahaan Anda sendiri.
+            <p className="text-xs max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
+              Muat data template multi-entitas (Holding &amp; Anak Usaha) dengan 1 klik untuk mengeksplorasi Sankey P&amp;L Flow, Capital Treemap, Proyeksi Arus Kas 12 Bulan, Risk Heatmap 5×5, dan Scorecard.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -311,6 +314,20 @@ export function ExecutiveIntelligenceCenter({
         />
       </div>
 
+      {/* Interactive Enterprise Financial Architecture Pipeline Diagram */}
+      <Panel
+        title="Diagram Arsitektur Aliran Data & Kendali Keuangan (4-Layer Enterprise Pipeline)"
+        subtitle="Klik blok manapun untuk melompat langsung ke modul sumber, pembukuan double-entry, kas/pajak, atau AI Analyst"
+      >
+        <EnterpriseArchitectureFlowDiagram
+          kpis={kpis}
+          entityCount={(data?.entityScorecard || []).length}
+          currency={currency}
+          usdRate={usdRate}
+          onNavigate={onNavigate}
+        />
+      </Panel>
+
       {/* Interactive End-to-End Business & Financial Control Flow */}
       <Panel
         title="Alur Kendali Bisnis & Keuangan End-to-End (Live Value-Chain Flow)"
@@ -357,6 +374,57 @@ export function ExecutiveIntelligenceCenter({
             highRiskCount={Number(kpis.highRiskCount ?? 0)}
             workingCapitalPositive={(kpis.currentRatio ?? 0) >= 1}
             height={280}
+          />
+        </Panel>
+      </div>
+
+      {/* NEW Visual Intelligence Row 2: Capital Treemap + 12M Cash Flow Liquidity + 5x5 Risk Heatmap */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <Panel
+          className="xl:col-span-4"
+          title="Peta Alokasi Kapital & Entitas (Treemap)"
+          subtitle="Distribusi proporsional pendapatan & kontribusi laba per entitas hukum"
+        >
+          <ExecutiveCapitalTreemapChart
+            entities={data?.entityScorecard || []}
+            kpis={{
+              revenue: sankeyRevenue,
+              cogs: sankeyCogs,
+              operatingExpenses: sankeyOpex,
+              taxExpense: sankeyTax,
+              netProfit: sankeyNet,
+            }}
+            currency={currency}
+            usdRate={usdRate}
+            height={270}
+          />
+        </Panel>
+
+        <Panel
+          className="xl:col-span-4"
+          title="Proyeksi Arus Kas & Likuiditas 12 Bulan"
+          subtitle="Arus kas masuk/keluar bulanan beserta kurva cadangan kas kumulatif"
+        >
+          <CashFlowLiquidityAreaChart
+            revenue={sankeyRevenue}
+            cogs={sankeyCogs}
+            operatingExpenses={sankeyOpex}
+            availableCash={Number(kpis.availableCashIdr ?? 0)}
+            currency={currency}
+            usdRate={usdRate}
+            height={270}
+          />
+        </Panel>
+
+        <Panel
+          className="xl:col-span-4"
+          title="Matriks Eksposur Risiko Enterprise (5×5 Heatmap)"
+          subtitle="Pemetaan Probabilitas × Dampak Finansial lintas entitas & kontrol"
+        >
+          <RiskExposureHeatmapMatrix
+            entities={data?.entityScorecard || []}
+            highRiskCount={Number(kpis.highRiskCount ?? 0)}
+            height={270}
           />
         </Panel>
       </div>

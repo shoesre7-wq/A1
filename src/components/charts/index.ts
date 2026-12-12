@@ -19,4 +19,9 @@ export {
   InteractiveBusinessFlowDiagram,
   type BusinessFlowNode,
 } from './ExpertFinancialCharts';
-
+export {
+  ExecutiveCapitalTreemapChart,
+  CashFlowLiquidityAreaChart,
+  RiskExposureHeatmapMatrix,
+  EnterpriseArchitectureFlowDiagram,
+} from './EnterpriseAnalyticsVisuals';

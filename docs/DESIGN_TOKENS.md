@@ -1,44 +1,39 @@
-# EIOS Institutional Financial & Business Design System (v3.0)
+# EIOS Enterprise Financial & Business Design System (v4.0 · SAP Horizon)
 
-Dokumen ini mendefinisikan **Design Tokens** resmi aplikasi Enterprise Intelligence OS (EIOS) v3.0 yang diimplementasikan di `src/design/tokens.ts`, `src/styles/tokens.css`, dan `src/index.css`.
+Spesifikasi sistem desain resmi aplikasi **Enterprise Intelligence OS (EIOS)** yang dibangun langsung dari standar **`VoltAgent/awesome-design-md` (`DESIGN.md` — SAP)** dan disesuaikan untuk kebutuhan operasional keuangan perusahaan (*General Ledger, Treasury, Costing, Budgeting, Tax, Risk & Macro Intelligence*).
 
-## 1. Filosofi Visual & Dual Theme (`color-scheme` + `light-dark()`)
-- **Aesthetic**: *Carbon Vault & Swiss Alabaster Editorial Terminal* — presisi angka tabular, permukaan berlapis dengan bayangan multi-lapis yang realistis, kontras tinggi (≥ 4.5:1 teks, ≥ 3:1 kontrol UI), serta bebas warna neon/ungu pada dark mode.
-- **Carbon Vault (`dark`)**: kanvas karbon `#090C11`, sidebar `#0D1118`, kartu `#121821`, permukaan elevated `#18202C` dengan specular top-hairline highlight halus.
-- **Alabaster Paper (`light`)**: kanvas kertas hangat `#F4F2EC`, sidebar `#FAF9F5`, kartu putih bersih `#FFFFFF`, batas hairline hangat `rgba(28, 25, 23, 0.075–0.13)`.
-- **Standar Modern**: menggunakan `<meta name="color-scheme" content="light dark">`, CSS `light-dark()` dengan fallback penuh, `color-mix(in oklab, ...)` agar pencampuran warna netral bebas distorsi rona, serta dukungan `@media (prefers-contrast: more)` dan `@media (forced-colors: active)`.
+## 1. Filosofi Visual (SAP Horizon Architecture)
+- **Two-Storey Application Frame**: Bilah atas global tenang (`#f5f6f7`) di atas rel konteks/breadcrumb putih bersih (`#ffffff`) + navigasi vertikal datar dengan indikator aktif **SAP Blue** (`#0057d2`).
+- **Flat-Band Structure**: Ruang kerja didominasi kanvas putih (`#ffffff`) yang dipisahkan oleh pita datar (`#f5f6f7` chrome, `#eaecee` neutral band, `#ebf8ff` highlight blue band) dan satu pita hero **Institutional Navy** (`#022879` → `#0040b0`) pada Executive Overview.
+- **Strict Enterprise Geometry**: Sudut konsisten `4px` (`sm`), `8px` (`md` pada seluruh tombol, input, kartu, dan panel), serta `12px` (`lg` pada modal/dialog & hero frame) — tanpa elemen berbentuk *pill* berlebihan.
+- **Dual Theme (`light-dark()`)**:
+  - **SAP Horizon Daylight (`light`, default)**: `#ffffff` canvas, `#f5f6f7` chrome, `#0057d2` SAP Blue, `#022879` Institutional Navy, 5-tier ink ladder (`#000000` → `#223548` → `#354a5f` → `#475e75` → `#545454`).
+  - **SAP Horizon Evening (`dark`, opsional)**: `#0f1621` canvas, `#151e2c` chrome, `#172233` cards, `#4d9bff` SAP Blue Bright, `#6bc0ff` Horizon Sky.
 
-## 2. Semantic Financial Color Tokens
-| Token | Alabaster Light | Carbon Dark | Makna Finansial |
+## 2. Semantic Enterprise Financial Tokens
+| Token | SAP Daylight (`light`) | SAP Evening (`dark`) | Peran Bisnis & Keuangan |
 | :--- | :--- | :--- | :--- |
-| `--brand-primary` | `#1959C7` | `#4C8DF6` | Aksi utama, jangkar pendapatan & aset |
-| `--brand-gold` | `#A67214` | `#E2AE46` | Penekanan eksekutif, CAPEX, benchmark |
-| `--fin-profit` | `#047857` | `#2DD4A0` | Laba bersih, surplus kas, varians menguntungkan |
-| `--fin-loss` | `#BE123C` | `#FB7185` | Defisit, beban risiko tinggi, varians merugikan |
-| `--fin-warning` | `#A16207` | `#F6BE42` | Pajak, ambang batas anggaran, otorisasi tertunda |
-| `--fin-asset` | `#1959C7` | `#60A5FA` | Total aset, pendapatan usaha, modal aktif |
-| `--fin-liability` | `#0F766E` | `#2DD4BF` | Liabilitas, fasilitas kredit, working capital |
+| `--brand-primary` | `#0057D2` | `#4D9BFF` | SAP Blue — aksi utama, tab aktif, jangkar pendapatan |
+| `--brand-primary-hover` | `#0040B0` | `#2C82F6` | SAP Deep Blue — hover kontrol & aksen hero |
+| `--brand-gold` | `#022879` | `#6BC0FF` | Institutional Navy / Horizon Sky — penekanan eksekutif |
+| `--fin-profit` | `#0B7A4B` | `#34D399` | Laba bersih, surplus kas, varians menguntungkan |
+| `--fin-loss` | `#C41E3A` | `#FB7185` | Defisit, beban risiko kritis, varians merugikan |
+| `--fin-warning` | `#B76E00` | `#FBBF24` | Pajak, ambang batas anggaran, otorisasi tertunda |
+| `--fin-liability` | `#0F766E` | `#2DD4BF` | Liabilitas, fasilitas kredit, modal kerja |
+| `--text-primary` | `#000000` | `#F4F7FB` | Judul utama (true black ink pada Daylight) |
+| `--text-secondary` | `#223548` | `#C5D2E4` | Teks isi utama (SAP slate body ink) |
+| `--text-muted` | `#475E75` | `#8BA0BA` | Meta label, caption, garis batas hairline |
 
-## 3. Tipografi & Aksesibilitas
-- **Display / Heading**: `Plus Jakarta Sans` dengan skala fluida WCAG-safe `clamp(1.25rem, 1.05rem + 0.65vw, 1.5625rem)`, `text-wrap: balance`, dan `letter-spacing: -0.02em`.
-- **UI / Body**: `DM Sans` dengan `line-height: 1.5`, `text-wrap: pretty`, dan batas lebar paragraf `70ch`.
-- **Financial Figures / Ledger / Code**: `JetBrains Mono` dengan `font-variant-numeric: tabular-nums lining-nums`.
-- **Browser UI Theming**: `::selection`, `::placeholder`, `accent-color`, dan `scrollbar-color` berkontras tinggi tanpa menyempitkan target gulir (`scrollbar-width: auto`).
+## 3. Tipografi Variabel & Angka Tabular
+- **Primary Variable Face**: `Inter` / `Source Sans 3` (pengganti terbuka resmi yang direkomendasikan `DESIGN.md` untuk *72 Brand Variable* dengan rentang bobot `350`–`700`, tracking `0`, heading rapat `1.15`, body lega `1.5`).
+- **Financial Ledger Numerals**: `JetBrains Mono` dengan `font-variant-numeric: tabular-nums lining-nums` pada seluruh nilai Rupiah/USD, persentase margin, dan rasio.
 
-## 4. Interaksi & Pola Platform Web Modern
-- **Top-Layer Native `<dialog>`**: `DrillDownDrawer` dan `CommandPalette` menggunakan `@starting-style`, `overlay`, dan `transition-behavior: allow-discrete` (serta fallback `data-closing` + `getAnimations()`).
-- **Anchor-Positioned Tab Indicator & Scroll Fades**: tab sub-modul 1-baris menggunakan `anchor-name` / `position-anchor` yang meluncur halus dengan fallback `border-block-end` non-warna serta mask fade tepi (`@property --fade-start/--fade-end` + `animation-timeline: scroll()` + fallback `IntersectionObserver`).
-- **Scrollability Affordance Shadows**: bayangan gulir otomatis (`container-type: scroll-state` + fallback `animation-timeline: scroll()`) pada tabel ledger dan navigasi sidebar.
-- **Container Queries**: `.eios-kpi-card` (`container-type: inline-size`) dan `.eios-panel` menyesuaikan tipografi serta tata letak berdasarkan ruang kontainernya sendiri.
-- **Same-Document View Transitions**: perpindahan modul dan pergantian tema berjalan mulus via `document.startViewTransition` (dilewati otomatis saat `prefers-reduced-motion: reduce`).
-- **Reactive Density (`data-density` + `@container style`)**: `compact`, `comfortable`, dan `spacious`.
-
-## 5. Palet Chart Institusi (`FINANCIAL_CHART_PALETTE`)
-Dipakai seragam pada **ECharts 6** dan **Recharts 3**:
-- Primary (Revenue/Asset): `#2563EB`
-- Positive (Net Income/Surplus): `#10B981`
-- Gold (Margin/Tax/Benchmark): `#C9932B` / `#D97706`
-- Secondary (Treasury/Liability): `#0F766E`
-- Negative (COGS/OpEx/Risk): `#E11D48`
-- Accent (Cash Liquidity): `#0284C7`
-- Neutral (Baseline): `#64748B`
+## 4. Visualisasi Dashboard & Diagram Enterprise
+Seluruh chart **ECharts 6**, **Recharts 3**, dan **Diagram SVG Interaktif** mengonsumsi `FINANCIAL_CHART_PALETTE`:
+- **Sankey P&L Flow** (aliran Pendapatan → HPP → Laba Kotor → OpEx/Pajak → Laba Bersih)
+- **Executive Financial Health Radar** (6 dimensi aktual vs benchmark institusi)
+- **Enterprise Capital & Entity Treemap** (peta distribusi pendapatan & kontribusi entitas secara hierarkis)
+- **12-Month Cash Flow & Liquidity Projection** (arus kas masuk/keluar & kurva cadangan kas kumulatif)
+- **5×5 Enterprise Risk Exposure Heatmap** (matriks probabilitas × dampak lintas risiko keuangan)
+- **Interactive Financial Architecture & Value-Chain Flow Diagrams** (diagram alur transaksi → GL → konsolidasi → treasury/pajak → keputusan direksi yang dapat diklik langsung ke modulnya)
+- **P&L Waterfall Bridge, Radial Gauges & Multi-Entity Margin Trend**

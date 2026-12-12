@@ -18,13 +18,13 @@
 }
 
 /* ==========================================================================
-   Base Document, Typography & Browser UI Theming
+   Base Document, SAP 5-Tier Typography & Browser UI Theming
    ========================================================================== */
 @layer base {
   html {
     font-family: var(--font-sans);
     background-color: var(--surface-canvas);
-    color: var(--text-primary);
+    color: var(--text-secondary);
     line-height: 1.5;
     text-align: start;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -34,7 +34,7 @@
 
   body {
     background-color: var(--surface-canvas);
-    color: var(--text-primary);
+    color: var(--text-secondary);
     overflow-wrap: break-word;
   }
 
@@ -48,9 +48,11 @@
     opacity: 0.85;
   }
 
+  /* SAP Typography Rule: tight heading leading (~1.12), zero tracking, true black ink */
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
+    color: var(--text-primary);
     text-wrap: balance;
   }
 
@@ -85,33 +87,53 @@
 
   ::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
-    border-radius: 999px;
+    border-radius: 4px;
     border: 2px solid var(--scrollbar-track);
   }
 }
 
 /* ==========================================================================
-   Executive Shell Surfaces & Ambient Depth
+   SAP Two-Storey Enterprise Application Shell Surfaces
    ========================================================================== */
 .eios-canvas {
   background-color: var(--surface-canvas);
-  background-image: radial-gradient(
-    ellipse 85% 40% at 50% -10% var(--in-oklab),
-    color-mix(in oklab, var(--brand-gold) 7%, transparent),
-    transparent 70%
-  );
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
 .eios-sidebar {
   background-color: var(--surface-sidebar);
-  border-color: var(--border-default);
+  border-color: var(--border-hairline);
 }
 
+/* Storey 1: Quiet #f5f6f7 Global Application Chrome */
 .eios-header {
   background-color: var(--surface-header);
   border-color: var(--border-default);
-  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Storey 2: Clean White Breadcrumb & Telemetry Rail */
+.eios-subrail {
+  background-color: var(--surface-canvas);
+  border-color: var(--border-hairline);
+  color: var(--text-nav);
+}
+
+/* Signature SAP Institutional Navy Hero Band (#022879 -> #0040b0) */
+.eios-navy-hero {
+  background: linear-gradient(125deg var(--in-oklab), #022879 0%, #0040b0 62%, #0057d2 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(107, 192, 255, 0.25);
+}
+
+.eios-band-neutral {
+  background-color: var(--surface-subtle);
+  border-color: var(--border-hairline);
+}
+
+.eios-band-blue {
+  background-color: var(--surface-band-blue);
+  border-color: color-mix(in oklab, var(--brand-primary) 22%, transparent);
 }
 
 .eios-stage {
@@ -119,32 +141,28 @@
 }
 
 /* ==========================================================================
-   Container-Aware Financial Cards & Executive Panels
+   SAP Flat-Band Hairline Panels & Container-Aware KPI Cards (8px Controls)
    ========================================================================== */
 .eios-panel {
   container-type: inline-size;
   container-name: eios-panel;
   background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
-  transition: border-color 180ms var(--ease-standard), box-shadow 180ms var(--ease-standard);
+  transition: border-color 150ms var(--ease-standard);
 }
 
 .eios-panel:hover {
-  border-color: color-mix(in oklab, var(--border-strong) 80%, transparent);
+  border-color: var(--border-default);
 }
 
 .eios-panel-head {
   padding: var(--space-panel-head-y) var(--space-panel-x);
   border-bottom: 1px solid var(--border-hairline);
-  background: linear-gradient(
-    to bottom var(--in-oklab),
-    color-mix(in oklab, var(--surface-elevated) 75%, var(--surface-card)),
-    var(--surface-card)
-  );
-  border-top-left-radius: calc(var(--radius-lg) - 1px);
-  border-top-right-radius: calc(var(--radius-lg) - 1px);
+  background-color: var(--surface-subtle);
+  border-top-left-radius: calc(var(--radius-md) - 1px);
+  border-top-right-radius: calc(var(--radius-md) - 1px);
 }
 
 .eios-panel-body {
@@ -164,11 +182,11 @@
   container-type: inline-size;
   container-name: eios-kpi;
   background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
   padding: var(--space-kpi-y) var(--space-kpi-x);
   box-shadow: var(--shadow-card);
-  transition: border-color 180ms var(--ease-standard), box-shadow 180ms var(--ease-standard);
+  transition: border-color 150ms var(--ease-standard), box-shadow 150ms var(--ease-standard);
 }
 
 .eios-kpi-card::before {
@@ -176,9 +194,8 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline: 0;
-  block-size: 2.5px;
-  background: var(--kpi-accent, var(--border-default));
-  opacity: 0.85;
+  block-size: 3px;
+  background: var(--kpi-accent, var(--brand-primary));
 }
 
 .eios-kpi-value {
@@ -196,30 +213,29 @@
 }
 
 .eios-kpi-card-interactive:hover {
-  border-color: var(--border-strong);
+  border-color: var(--brand-primary);
   box-shadow: var(--shadow-kpi-hover);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .eios-kpi-card-interactive {
     transition:
-      transform 220ms var(--ease-spring-fallback),
-      border-color 180ms var(--ease-standard),
-      box-shadow 180ms var(--ease-standard);
-    transition-timing-function: var(--ease-spring), var(--ease-standard), var(--ease-standard);
+      transform 180ms var(--ease-standard),
+      border-color 150ms var(--ease-standard),
+      box-shadow 150ms var(--ease-standard);
   }
 
   .eios-kpi-card-interactive:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .eios-kpi-card-interactive:active {
-    transform: translateY(0) scale(0.985);
+    transform: translateY(0) scale(0.99);
   }
 }
 
 /* ==========================================================================
-   Natural Interactive Buttons, Controls & Sidebar Navigation
+   SAP Controls, Buttons, Outline Rules & Sidebar Navigation (@layer components)
    ========================================================================== */
 @layer components {
   .eios-btn {
@@ -231,41 +247,39 @@
     padding: 0.375rem 0.75rem;
     border-radius: var(--radius-md);
     font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.25;
+    font-weight: 500;
+    line-height: 1.15;
     white-space: nowrap;
     cursor: pointer;
     transition:
-      background-color 150ms var(--ease-standard),
-      border-color 150ms var(--ease-standard),
-      color 150ms var(--ease-standard),
-      box-shadow 150ms var(--ease-standard);
+      background-color 140ms var(--ease-standard),
+      border-color 140ms var(--ease-standard),
+      color 140ms var(--ease-standard);
   }
 
+  /* SAP Primary Action: #0057d2 solid fill, 8px radius, crisp white label */
   .eios-btn-primary {
     background-color: var(--brand-primary);
     color: #ffffff;
-    border: 1px solid color-mix(in oklab, var(--brand-primary) 85%, black);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 1px 2px rgba(0, 0, 0, 0.16);
+    border: 1px solid var(--brand-primary);
   }
 
   .eios-btn-primary:hover:not(:disabled) {
     background-color: var(--brand-primary-hover);
+    border-color: var(--brand-primary-hover);
   }
 
   .eios-btn-profit {
     background-color: var(--fin-profit);
     color: #ffffff;
-    border: 1px solid color-mix(in oklab, var(--fin-profit) 80%, black);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    border: 1px solid var(--fin-profit);
   }
 
   .eios-btn-profit:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--fin-profit) 88%, black);
+    background-color: color-mix(in oklab, var(--fin-profit) 86%, black);
   }
 
+  /* SAP Outline Control: white ground, hairline rule, primary-deep / slate label */
   .eios-btn-secondary {
     background-color: var(--surface-card);
     color: var(--text-secondary);
@@ -274,15 +288,16 @@
 
   .eios-btn-secondary:hover:not(:disabled) {
     background-color: var(--surface-hover);
-    border-color: var(--border-strong);
-    color: var(--text-primary);
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
   }
 
   .eios-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.48;
     cursor: not-allowed;
   }
 
+  /* SAP App Shell Row: active indicator in SAP Blue (#0057d2), weight 400 -> 600 */
   .eios-nav-item {
     position: relative;
     width: 100%;
@@ -291,17 +306,17 @@
     min-block-size: 2rem;
     border-radius: var(--radius-md);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 400;
     white-space: nowrap;
-    color: var(--text-secondary);
+    color: var(--text-nav);
     background-color: transparent;
     transition:
-      background-color 140ms var(--ease-standard),
-      color 140ms var(--ease-standard);
+      background-color 130ms var(--ease-standard),
+      color 130ms var(--ease-standard);
   }
 
   .eios-nav-item:hover {
-    background-color: var(--surface-hover);
+    background-color: var(--surface-subtle);
     color: var(--text-primary);
   }
 
@@ -315,10 +330,10 @@
     content: "";
     position: absolute;
     inset-inline-start: 0;
-    inset-block: 0.3125rem;
+    inset-block: 0.25rem;
     inline-size: 3px;
-    border-radius: 0 3px 3px 0;
-    background: linear-gradient(to bottom var(--in-oklab), var(--brand-gold), var(--brand-primary));
+    border-radius: 0 2px 2px 0;
+    background-color: var(--brand-primary);
   }
 
   @media (forced-colors: active) {
@@ -333,38 +348,27 @@
     border: 1px solid var(--border-default);
     background-color: var(--surface-subtle);
     color: var(--text-primary);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     transition:
-      background-color 140ms var(--ease-standard),
-      border-color 140ms var(--ease-standard);
+      background-color 130ms var(--ease-standard),
+      border-color 130ms var(--ease-standard);
   }
 
   .eios-keypad-key:hover:not(:disabled) {
-    background-color: var(--surface-hover);
-    border-color: var(--border-strong);
+    background-color: var(--surface-selected);
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .eios-btn,
-    .eios-keypad-key {
-      transition:
-        transform 160ms var(--ease-spring-fallback),
-        background-color 150ms var(--ease-standard),
-        border-color 150ms var(--ease-standard),
-        color 150ms var(--ease-standard),
-        box-shadow 150ms var(--ease-standard);
-      transition-timing-function: var(--ease-spring), var(--ease-standard), var(--ease-standard), var(--ease-standard), var(--ease-standard);
-    }
-
     .eios-btn:active:not(:disabled),
     .eios-keypad-key:active:not(:disabled) {
-      transform: scale(0.975);
+      transform: scale(0.98);
     }
   }
 }
 
 /* ==========================================================================
-   Horizontal Scrollable Tablist with Edge Mask Fades + Anchor Indicator
+   SAP Product Tab Rail (Single-Row Scroll Fade + Anchor Underline)
    ========================================================================== */
 .eios-tab-scroller {
   position: relative;
@@ -384,7 +388,6 @@
   scrollbar-width: none;
   anchor-scope: --eios-active-tab;
 
-  /* Smooth scroll-driven edge mask fade (when horizontal tabs overflow) */
   --fade-size: 2.25rem;
   --fade-dir: right;
   --fade-start-pos: 0;
@@ -440,47 +443,47 @@
   gap: 0.375rem;
   min-block-size: 2rem;
   padding: 0.375rem 0.75rem;
-  border-radius: calc(var(--radius-md) - 0.125rem);
+  border-radius: 6px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
-  color: var(--text-secondary);
+  color: var(--text-nav);
   background-color: transparent;
   cursor: pointer;
   z-index: 1;
-  transition: color 160ms var(--ease-standard), background-color 160ms var(--ease-standard);
+  transition: color 140ms var(--ease-standard), background-color 140ms var(--ease-standard);
 }
 
 .eios-tab-item:hover:not([aria-selected="true"]) {
   color: var(--text-primary);
-  background-color: color-mix(in oklab, var(--surface-hover) 70%, transparent);
+  background-color: var(--surface-hover);
 }
 
 .eios-tab-item[aria-selected="true"] {
   anchor-name: --eios-active-tab;
   color: var(--brand-primary);
+  font-weight: 600;
   background-color: var(--surface-card);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(34, 53, 72, 0.08);
 }
 
-/* Anchor-positioned gliding bottom accent bar (non-color-only indicator, WCAG 1.4.1) */
 .eios-tab-scroller::before {
   content: "";
   position: absolute;
   position-anchor: --eios-active-tab;
   inset-block-start: calc(anchor(self-end) - 2.5px);
-  inset-inline-start: calc(anchor(self-start) + 0.5rem);
-  inset-inline-end: calc(anchor(self-end) + 0.5rem);
+  inset-inline-start: calc(anchor(self-start) + 0.375rem);
+  inset-inline-end: calc(anchor(self-end) + 0.375rem);
   block-size: 2.5px;
-  border-radius: 999px;
-  background: linear-gradient(to right var(--in-oklab), var(--brand-gold), var(--brand-primary));
+  border-radius: 2px;
+  background-color: var(--brand-primary);
   pointer-events: none;
   z-index: 2;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .eios-tab-scroller::before {
-    transition: inset 220ms var(--ease-standard);
+    transition: inset 200ms var(--ease-standard);
   }
 }
 
@@ -490,7 +493,6 @@
   }
 }
 
-/* Fallback static shape indicator when CSS Anchor Positioning is unavailable */
 @supports not (position-anchor: --eios-active-tab) {
   .eios-tab-scroller::before {
     content: none;
@@ -500,9 +502,8 @@
     content: "";
     position: absolute;
     inset-block-end: 0;
-    inset-inline: 0.5rem;
+    inset-inline: 0.375rem;
     border-block-end: 2.5px solid var(--brand-primary);
-    border-radius: 999px;
   }
 }
 
@@ -597,13 +598,13 @@
 }
 
 /* ==========================================================================
-   Responsive Financial Ledger Table (Sticky Header + Accessible Scroll Region)
+   SAP Financial Ledger Data Table (Hairline Row Rules + Tabular Figures)
    ========================================================================== */
 .eios-table-region {
   overflow: auto;
   max-inline-size: 100%;
   max-block-size: min(560px, 72vh);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   background-color: var(--surface-card);
 }
@@ -625,8 +626,8 @@
 .eios-table thead th {
   padding: var(--space-cell-y) var(--space-cell-x);
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   text-wrap: balance;
   color: var(--text-muted);
@@ -635,7 +636,7 @@
 }
 
 .eios-table tbody tr {
-  transition: background-color 120ms var(--ease-standard);
+  transition: background-color 110ms var(--ease-standard);
 }
 
 .eios-table tbody tr:nth-child(even) {
@@ -643,13 +644,14 @@
 }
 
 .eios-table tbody tr:hover {
-  background-color: var(--surface-hover);
+  background-color: var(--surface-selected);
 }
 
 .eios-table tbody td {
   padding: var(--space-cell-y) var(--space-cell-x);
   border-bottom: 1px solid var(--border-hairline);
-  color: var(--text-secondary);
+  color: var(--text-list);
+  font-weight: 400;
 }
 
 .eios-table tbody td.font-mono,
@@ -662,18 +664,18 @@
 }
 
 /* ==========================================================================
-   Native <dialog> Top-Layer Animations (@starting-style + allow-discrete)
+   Native <dialog> Top-Layer Modals & Drawers (SAP 12px Corner)
    ========================================================================== */
 dialog.eios-dialog {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   max-width: 100vw;
   max-height: 100vh;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 210ms;
+  transition-duration: 200ms;
   transition-timing-function: var(--ease-standard);
   transition-behavior: allow-discrete;
 }
@@ -691,13 +693,13 @@ dialog.eios-dialog[data-closing] {
 }
 
 dialog.eios-dialog::backdrop {
-  background: rgba(6, 9, 15, 0.56);
-  backdrop-filter: blur(6px);
+  background: rgba(2, 40, 121, 0.36);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
   opacity: 0;
   transition-property: opacity, display, overlay;
-  transition-duration: 210ms;
+  transition-duration: 200ms;
   transition-timing-function: ease;
   transition-behavior: allow-discrete;
 }
@@ -738,9 +740,9 @@ dialog.eios-drawer[open] {
 dialog.eios-command-dialog {
   margin: min(11vh, 5rem) auto auto auto;
   width: min(40rem, 94vw);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background-color: var(--surface-card);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-default);
   box-shadow: var(--shadow-elevated);
   overflow: hidden;
 }
@@ -752,31 +754,31 @@ dialog.eios-command-dialog[open] {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.eios-drawer {
-    transform: translateX(2rem);
+    transform: translateX(1.75rem);
   }
   dialog.eios-drawer[open] {
     transform: translateX(0);
   }
   dialog.eios-drawer[data-closing] {
-    transform: translateX(2rem);
+    transform: translateX(1.75rem);
   }
 
   dialog.eios-command-dialog {
-    transform: translateY(-0.75rem) scale(0.985);
+    transform: translateY(-0.5rem) scale(0.99);
   }
   dialog.eios-command-dialog[open] {
     transform: translateY(0) scale(1);
   }
   dialog.eios-command-dialog[data-closing] {
-    transform: translateY(-0.5rem) scale(0.985);
+    transform: translateY(-0.5rem) scale(0.99);
   }
 
   @starting-style {
     dialog.eios-drawer[open] {
-      transform: translateX(2rem);
+      transform: translateX(1.75rem);
     }
     dialog.eios-command-dialog[open] {
-      transform: translateY(-0.75rem) scale(0.985);
+      transform: translateY(-0.5rem) scale(0.99);
     }
   }
 }
@@ -786,25 +788,24 @@ dialog.eios-command-dialog[open] {
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(eios-main-stage) {
-    animation: 150ms var(--ease-standard) both eios-vt-out;
+    animation: 140ms var(--ease-standard) both eios-vt-out;
   }
 
   ::view-transition-new(eios-main-stage) {
-    animation: 210ms var(--ease-standard) both eios-vt-in;
+    animation: 200ms var(--ease-standard) both eios-vt-in;
   }
 }
 
 @keyframes eios-vt-out {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(4px); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes eios-vt-in {
-  from { opacity: 0; transform: translateY(-4px); }
+  from { opacity: 0; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Targeted reduced-motion compliance (never global 0.01ms reset!) */
 @media (prefers-reduced-motion: reduce) {
   dialog.eios-dialog,
   dialog.eios-dialog::backdrop {

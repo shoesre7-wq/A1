@@ -399,8 +399,8 @@ export function AppSettingsCenter({
         />
         <KpiCard
           label="Design System & Mode"
-          value={darkMode ? 'Carbon Vault' : 'Alabaster Paper'}
-          meta={`v3.0 · ${DESIGN_TOKENS.density[density].label}`}
+          value={darkMode ? 'SAP Evening' : 'SAP Daylight'}
+          meta={`v4.0 · ${DESIGN_TOKENS.density[density].label}`}
         />
       </div>
 
@@ -920,7 +920,7 @@ export function AppSettingsCenter({
                       className="eios-btn eios-btn-secondary eios-focus w-full"
                     >
                       <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{darkMode ? 'Carbon Vault' : 'Alabaster Paper'}</span>
+                      <span>{darkMode ? 'SAP Evening' : 'SAP Daylight'}</span>
                     </button>
                   </div>
                 </div>
@@ -945,7 +945,7 @@ export function AppSettingsCenter({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <Panel
               className="lg:col-span-5"
-              title="Mode Kerapatan Reaktif (Reactive Density Tokens)"
+              title="Mode Kerapatan Reaktif (SAP 8px Grid)"
               subtitle="Mengubah --density dan skala spasi seluruh panel, KPI, dan tabel ledger secara langsung"
             >
               <div className="space-y-2.5 text-xs">
@@ -957,7 +957,7 @@ export function AppSettingsCenter({
                       key={mode}
                       type="button"
                       onClick={() => onChangeDensity(mode)}
-                      className="eios-focus w-full text-left p-3 rounded-lg border flex items-center justify-between gap-3 transition-colors"
+                      className="eios-focus w-full text-left p-3 rounded-[8px] border flex items-center justify-between gap-3 transition-colors"
                       style={{
                         borderColor: active ? 'var(--brand-primary)' : 'var(--border-default)',
                         backgroundColor: active ? 'var(--surface-selected)' : 'var(--surface-subtle)',
@@ -980,26 +980,26 @@ export function AppSettingsCenter({
 
             <Panel
               className="lg:col-span-7"
-              title="Semantic Financial Color Tokens (v3.0 · light-dark & oklab)"
-              subtitle="Palet Carbon Vault & Swiss Alabaster Paper — seragam pada UI, ECharts, dan Recharts"
+              title="SAP Horizon Enterprise Financial Color Tokens (DESIGN.md v4.0)"
+              subtitle="Palet resmi SAP Blue, Institutional Navy, Horizon Sky & Semantik Keuangan — seragam di UI, ECharts & Recharts"
             >
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 {[
-                  { token: '--brand-primary', hex: FINANCIAL_CHART_PALETTE.primary, desc: 'Revenue & Aksi Utama' },
+                  { token: '--brand-primary', hex: FINANCIAL_CHART_PALETTE.primary, desc: 'SAP Blue · Aksi & Revenue' },
+                  { token: '--sap-navy', hex: FINANCIAL_CHART_PALETTE.navy, desc: 'Institutional Navy · Hero' },
                   { token: '--fin-profit', hex: FINANCIAL_CHART_PALETTE.positive, desc: 'Laba & Surplus Kas' },
-                  { token: '--brand-gold', hex: FINANCIAL_CHART_PALETTE.gold, desc: 'Benchmark & CAPEX' },
-                  { token: '--fin-loss', hex: FINANCIAL_CHART_PALETTE.negative, desc: 'Defisit & Risiko Tinggi' },
+                  { token: '--fin-loss', hex: FINANCIAL_CHART_PALETTE.negative, desc: 'Defisit & Risiko Kritis' },
                   { token: '--fin-liability', hex: FINANCIAL_CHART_PALETTE.secondary, desc: 'Treasury & Liabilitas' },
                   { token: '--fin-warning', hex: FINANCIAL_CHART_PALETTE.warning, desc: 'Pajak & Ambang Budget' },
-                  { token: '--fin-asset', hex: FINANCIAL_CHART_PALETTE.accent, desc: 'Likuiditas & Rasio' },
-                  { token: '--text-muted', hex: FINANCIAL_CHART_PALETTE.neutral, desc: 'Baseline & Label' },
+                  { token: '--sap-sky', hex: '#6BC0FF', desc: 'Horizon Sky · Aksen' },
+                  { token: '--text-muted', hex: FINANCIAL_CHART_PALETTE.neutral, desc: 'Ink Meta & Hairline' },
                 ].map((c) => (
                   <div
                     key={c.token}
-                    className="p-2.5 rounded-lg border space-y-1.5"
+                    className="p-2.5 rounded-[8px] border space-y-1.5"
                     style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}
                   >
-                    <div className="h-7 w-full rounded-md" style={{ backgroundColor: c.hex }} />
+                    <div className="h-7 w-full rounded-[4px]" style={{ backgroundColor: c.hex }} />
                     <div className="font-mono text-[10.5px] font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
                       {c.token}
                     </div>
@@ -1016,14 +1016,14 @@ export function AppSettingsCenter({
           </div>
 
           <Panel
-            title="Arsitektur Standar Web Modern (EIOS v3.0)"
-            subtitle="Kapabilitas CSS & Web Platform natif yang aktif di seluruh antarmuka beserta fallback lintas browser"
+            title="Arsitektur Desain Enterprise (DESIGN.md · SAP Horizon v4.0)"
+            subtitle="Standar desain dari VoltAgent/awesome-design-md yang diimplementasikan di seluruh sistem"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
               {DESIGN_TOKENS.webPlatformCapabilities.map((cap) => (
                 <div
                   key={cap}
-                  className="p-2.5 rounded-lg border flex items-center gap-2"
+                  className="p-2.5 rounded-[8px] border flex items-center gap-2"
                   style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--fin-profit)' }} aria-hidden="true" />
@@ -1036,29 +1036,29 @@ export function AppSettingsCenter({
           </Panel>
 
           <Panel
-            title="Tipografi Institusi & Tabular Financial Numerals"
-            subtitle="Hierarki huruf Plus Jakarta Sans (Display), DM Sans (UI), dan JetBrains Mono (Angka Keuangan)"
+            title="Tipografi Variabel SAP & Angka Finansial Tabular"
+            subtitle="Hierarki 5-tier ink ladder dengan Inter / Source Sans 3 Variable (bobot 350–700) dan JetBrains Mono"
           >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="p-3.5 rounded-lg border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>
-                <div className="text-[10.5px] font-mono" style={{ color: 'var(--brand-primary)' }}>--font-display · Plus Jakarta Sans</div>
+              <div className="p-3.5 rounded-[8px] border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>
+                <div className="text-[10.5px] font-mono" style={{ color: 'var(--brand-primary)' }}>--font-display · Inter Variable (700)</div>
                 <div className="font-display text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
                   Laporan Laba Rugi Konsolidasi
                 </div>
                 <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Skala responsif clamp() dengan text-wrap: balance &amp; tracking -0.02em.
+                  True black ink (#000000), tracking 0, leading rapat 1.15 sesuai spesifikasi SAP DESIGN.md.
                 </p>
               </div>
-              <div className="p-3.5 rounded-lg border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>
-                <div className="text-[10.5px] font-mono" style={{ color: 'var(--brand-primary)' }}>--font-sans · DM Sans</div>
-                <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+              <div className="p-3.5 rounded-[8px] border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>
+                <div className="text-[10.5px] font-mono" style={{ color: 'var(--brand-primary)' }}>--font-sans · Inter / Source Sans 3 (350–500)</div>
+                <div className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
                   Kontrol Double-Entry, PSAK 116 &amp; Rekonsiliasi Fiskal
                 </div>
                 <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Keterbacaan tinggi dengan text-wrap: pretty dan batas lebar baris 70ch.
+                  Slate body ink (#223548) &amp; ink meta (#475e75) dengan keterbacaan tinggi pada tabel padat.
                 </p>
               </div>
-              <div className="p-3.5 rounded-lg border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>
+              <div className="p-3.5 rounded-[8px] border space-y-1.5" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--surface-subtle)' }}>
                 <div className="text-[10.5px] font-mono" style={{ color: 'var(--brand-primary)' }}>--font-mono · JetBrains Mono (tabular-nums)</div>
                 <div className="font-mono text-base font-bold tabular-nums" style={{ color: 'var(--fin-profit)' }}>
                   Rp 148.920.450.000

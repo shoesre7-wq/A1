@@ -212,10 +212,10 @@ export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('eios-theme');
-      if (saved === 'light') return false;
       if (saved === 'dark') return true;
+      if (saved === 'light') return false;
     }
-    return true;
+    return false;
   });
   const [density, setDensity] = useState<UiDensity>(() => {
     if (typeof window !== 'undefined') {
@@ -493,29 +493,25 @@ export default function App() {
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className="w-8 h-8 rounded-lg text-white flex items-center justify-center shrink-0"
-            style={{
-              background: 'linear-gradient(135deg var(--in-oklab), var(--brand-primary), var(--brand-primary-hover))',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
-            }}
+            className="w-8 h-8 rounded-[8px] text-white flex items-center justify-center shrink-0"
+            style={{ backgroundColor: '#0057d2' }}
           >
             <Layers className="w-4 h-4" aria-hidden="true" />
           </div>
           {!collapsed && (
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-display text-xs font-bold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
+                <span className="font-display text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
                   {authStatus?.appTitle || 'EIOS Platform'}
                 </span>
                 <span
-                  className="text-[9px] font-mono font-bold px-1 py-0.5 rounded border shrink-0"
+                  className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-[4px] shrink-0"
                   style={{
-                    borderColor: 'color-mix(in oklab, var(--brand-gold) 40%, transparent)',
-                    backgroundColor: 'var(--brand-gold-soft)',
-                    color: 'var(--brand-gold)',
+                    backgroundColor: 'var(--surface-band-blue)',
+                    color: 'var(--brand-primary)',
                   }}
                 >
-                  v3
+                  v4
                 </span>
               </div>
               <div className="text-[10.5px] truncate" style={{ color: 'var(--text-muted)' }}>
@@ -528,7 +524,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSidebarCollapsed(true)}
-            className="hidden lg:inline-flex eios-focus p-1.5 rounded-md transition-colors hover:opacity-80"
+            className="hidden lg:inline-flex eios-focus p-1.5 rounded-[6px] transition-colors hover:opacity-80"
             style={{ color: 'var(--text-muted)' }}
             aria-label="Ciutkan sidebar"
             title="Ciutkan sidebar"
@@ -543,7 +539,7 @@ export default function App() {
           <div key={group.label}>
             {!collapsed && (
               <div
-                className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-[0.07em]"
+                className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.06em]"
                 style={{ color: 'var(--text-muted)' }}
               >
                 {group.label}
@@ -582,7 +578,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSidebarCollapsed(false)}
-            className="eios-focus w-full flex items-center justify-center p-1.5 rounded-md"
+            className="eios-focus w-full flex items-center justify-center p-1.5 rounded-[6px]"
             style={{ color: 'var(--text-muted)' }}
             aria-label="Perluas sidebar"
             title="Perluas sidebar"
@@ -639,6 +635,7 @@ export default function App() {
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
+        {/* SAP Storey 1: Quiet #f5f6f7 Global Application Chrome */}
         <header className="eios-header sticky top-0 z-30 border-b px-3.5 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <button
@@ -662,7 +659,7 @@ export default function App() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari entitas, aset, risiko..."
                 aria-label="Pencarian cepat ontologi"
-                className="eios-field w-full min-h-8 pl-8 pr-2.5 py-1 text-xs rounded-lg border"
+                className="eios-field w-full min-h-8 pl-8 pr-2.5 py-1 text-xs rounded-[8px] border"
                 style={{
                   borderColor: 'var(--border-default)',
                   backgroundColor: 'var(--surface-card)',
@@ -671,10 +668,10 @@ export default function App() {
               />
               {searchResults.length > 0 && (
                 <div
-                  className="absolute left-0 right-0 mt-1.5 rounded-xl border shadow-xl z-40 divide-y max-h-72 overflow-y-auto eios-scroll-shadows"
+                  className="absolute left-0 right-0 mt-1.5 rounded-[12px] border shadow-xl z-40 divide-y max-h-72 overflow-y-auto eios-scroll-shadows"
                   style={{
-                    backgroundColor: 'var(--surface-elevated)',
-                    borderColor: 'var(--border-strong)',
+                    backgroundColor: 'var(--surface-card)',
+                    borderColor: 'var(--border-default)',
                     boxShadow: 'var(--shadow-elevated)',
                   }}
                 >
@@ -713,7 +710,7 @@ export default function App() {
               <Command className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden 2xl:inline">Navigasi</span>
               <kbd
-                className="font-mono text-[10px] px-1 rounded border"
+                className="font-mono text-[10px] px-1 rounded-[4px] border"
                 style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
               >
                 Ctrl K
@@ -723,10 +720,10 @@ export default function App() {
 
           <div className="flex items-center gap-1.5 shrink-0">
             <div
-              className="hidden xl:flex items-center gap-1.5 border rounded-lg px-2 min-h-8"
+              className="hidden xl:flex items-center gap-1.5 border rounded-[8px] px-2 min-h-8"
               style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-card)' }}
             >
-              <Building2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-gold)' }} aria-hidden="true" />
+              <Building2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
               <select
                 value={entityId}
                 onChange={(e) => setEntityId(e.target.value)}
@@ -744,10 +741,10 @@ export default function App() {
             </div>
 
             <div
-              className="inline-flex rounded-lg border p-0.5 min-h-8 items-center"
+              className="inline-flex rounded-[8px] border p-0.5 min-h-8 items-center"
               role="group"
               aria-label="Mata uang tampilan"
-              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-subtle)' }}
+              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-card)' }}
             >
               {(['IDR', 'USD'] as const).map((cur) => (
                 <button
@@ -755,7 +752,7 @@ export default function App() {
                   type="button"
                   onClick={() => setCurrency(cur)}
                   aria-pressed={currency === cur}
-                  className="eios-focus px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold transition-colors"
+                  className="eios-focus px-2 py-0.5 rounded-[6px] text-[11px] font-mono font-semibold transition-colors"
                   style={{
                     backgroundColor: currency === cur ? 'var(--brand-primary)' : 'transparent',
                     color: currency === cur ? '#FFFFFF' : 'var(--text-muted)',
@@ -770,7 +767,7 @@ export default function App() {
               value={role}
               onChange={(e) => setRole(e.target.value as PersonaRole)}
               aria-label="Konteks Peran Aktif"
-              className="eios-field rounded-lg border px-2 min-h-8 text-xs font-semibold max-w-[96px]"
+              className="eios-field rounded-[8px] border px-2 min-h-8 text-xs font-semibold max-w-[96px]"
               style={{
                 borderColor: 'var(--border-default)',
                 backgroundColor: 'var(--surface-card)',
@@ -798,14 +795,14 @@ export default function App() {
               type="button"
               onClick={toggleDarkMode}
               className="eios-btn eios-btn-secondary eios-focus !px-2.5"
-              aria-label={darkMode ? 'Aktifkan Alabaster Light Mode' : 'Aktifkan Carbon Vault Dark Mode'}
+              aria-label={darkMode ? 'Aktifkan SAP Daylight Light Mode' : 'Aktifkan SAP Evening Dark Mode'}
             >
               {darkMode ? (
                 <Sun className="w-3.5 h-3.5" style={{ color: 'var(--brand-gold)' }} aria-hidden="true" />
               ) : (
                 <Moon className="w-3.5 h-3.5" aria-hidden="true" />
               )}
-              <span className="hidden sm:inline">{darkMode ? 'Alabaster' : 'Carbon'}</span>
+              <span className="hidden sm:inline">{darkMode ? 'Daylight' : 'Evening'}</span>
             </button>
 
             <button
@@ -843,32 +840,27 @@ export default function App() {
           </div>
         </header>
 
-        <div
-          className="px-4 py-1.5 border-b flex flex-wrap items-center justify-between gap-2 text-[11px]"
-          style={{
-            backgroundColor: 'var(--surface-subtle)',
-            borderColor: 'var(--border-hairline)',
-            color: 'var(--text-muted)',
-          }}
-        >
+        {/* SAP Storey 2: White Breadcrumb & Enterprise Context Rail */}
+        <div className="eios-subrail px-4 py-1.5 border-b flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-2.5 font-mono">
             {activeNavMeta && (
               <>
-                <span className="hidden lg:inline-flex items-center gap-1.5 font-sans font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--brand-gold)' }} aria-hidden="true" />
-                  {activeNavMeta.label}
+                <span className="hidden lg:inline-flex items-center gap-1.5 font-sans font-medium" style={{ color: 'var(--text-nav)' }}>
+                  <span>{activeNavMeta.group}</span>
+                  <span aria-hidden="true" className="opacity-50">/</span>
+                  <strong style={{ color: 'var(--text-primary)' }}>{activeNavMeta.label}</strong>
                 </span>
-                <span aria-hidden="true" className="hidden lg:inline opacity-40">|</span>
+                <span aria-hidden="true" className="hidden lg:inline opacity-35">|</span>
               </>
             )}
             <span>
               PERIODE <strong style={{ color: 'var(--text-primary)' }}>{activePeriod}</strong>
             </span>
-            <span aria-hidden="true" className="opacity-40">·</span>
+            <span aria-hidden="true" className="opacity-35">·</span>
             <span>
-              USD/IDR <strong style={{ color: 'var(--brand-gold)' }}>Rp {usdRate.toLocaleString('id-ID')}</strong>
+              USD/IDR <strong style={{ color: 'var(--brand-primary)' }}>Rp {usdRate.toLocaleString('id-ID')}</strong>
             </span>
-            <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
+            <span aria-hidden="true" className="hidden sm:inline opacity-35">·</span>
             <span className="hidden sm:inline">
               ENTITAS <strong style={{ color: 'var(--text-primary)' }}>{contextData.entities.length}</strong>
             </span>

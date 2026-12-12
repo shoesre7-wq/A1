@@ -8,10 +8,11 @@ export interface HubTabItem {
 }
 
 /**
- * Token-driven single-row segmented sub-module switcher using:
- *  - CSS Anchor Positioning gliding bottom indicator (+ non-color fallback)
+ * SAP Horizon-styled single-row product tab rail:
+ *  - Clean white canvas card with 8px radius and hairline rule
+ *  - CSS Anchor Positioning gliding SAP Blue (#0057d2) active indicator
  *  - Horizontal scroll-driven mask fades (+ IntersectionObserver fallback)
- *  - Keyboard ArrowLeft / ArrowRight / Home / End tab navigation & scrollIntoView
+ *  - Full keyboard ArrowLeft / ArrowRight / Home / End navigation
  */
 export function UnifiedModuleHub({
   moduleTitle,
@@ -32,7 +33,6 @@ export function UnifiedModuleHub({
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const current = tabs.find((t) => t.id === activeTab) || tabs[0];
 
-  // Ensure selected tab is comfortably scrolled into view within the tablist
   useEffect(() => {
     const activeEl = tabRefs.current[activeTab];
     if (activeEl && typeof activeEl.scrollIntoView === 'function') {
@@ -40,7 +40,6 @@ export function UnifiedModuleHub({
     }
   }, [activeTab]);
 
-  // Progressive fallback for edge fade masks when scroll-driven animations are unsupported
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || typeof CSS === 'undefined' || CSS.supports('animation-timeline', 'scroll()')) {
@@ -86,47 +85,39 @@ export function UnifiedModuleHub({
   return (
     <div className="space-y-4">
       <div
-        className="relative overflow-hidden rounded-xl border p-3.5 sm:px-4 sm:py-3.5"
+        className="rounded-lg border px-4 py-3"
         style={{
           backgroundColor: 'var(--surface-card)',
-          borderColor: 'var(--border-default)',
+          borderColor: 'var(--border-hairline)',
           boxShadow: 'var(--shadow-card)',
         }}
       >
-        <div
-          className="absolute inset-x-0 top-0 h-[2px]"
-          style={{
-            background: 'linear-gradient(to right var(--in-oklab), var(--brand-gold), var(--brand-primary), transparent 85%)',
-          }}
-          aria-hidden="true"
-        />
-
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--brand-gold)' }}
+                className="w-2 h-2 rounded-[2px] shrink-0"
+                style={{ backgroundColor: 'var(--brand-primary)' }}
                 aria-hidden="true"
               />
               <span
-                className="font-display text-[13px] font-bold tracking-tight truncate"
+                className="font-display text-[13.5px] font-semibold truncate"
                 style={{ color: 'var(--text-primary)' }}
               >
                 {moduleTitle}
               </span>
               <span
-                className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md border"
+                className="text-[10.5px] font-mono font-medium px-2 py-0.5 rounded-[4px] border"
                 style={{
-                  backgroundColor: 'var(--surface-subtle)',
-                  borderColor: 'var(--border-hairline)',
-                  color: 'var(--text-muted)',
+                  backgroundColor: 'var(--surface-band-blue)',
+                  borderColor: 'color-mix(in oklab, var(--brand-primary) 22%, transparent)',
+                  color: 'var(--brand-primary)',
                 }}
               >
-                {tabs.length} Sub-Modul Terpadu
+                {tabs.length} Sub-Modul
               </span>
             </div>
-            <p className="text-[11.5px] leading-snug truncate" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-xs leading-snug truncate" style={{ color: 'var(--text-muted)' }}>
               {current?.summary || moduleTagline}
             </p>
           </div>
